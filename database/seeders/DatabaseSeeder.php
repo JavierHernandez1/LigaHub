@@ -9,16 +9,12 @@ use App\Models\MatchEvent;
 use App\Models\Player;
 use App\Models\Season;
 use App\Models\Team;
-use App\Models\User;
 use App\Models\Venue;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
      * Seed the application's database.
      */
@@ -26,10 +22,7 @@ class DatabaseSeeder extends Seeder
     {
         fake()->seed(20261014);
 
-        User::factory()->create([
-            'name' => 'Admin LigaHub',
-            'email' => 'admin@ligahub.test',
-        ]);
+        $this->call(DemoUserSeeder::class);
 
         $competition = Competition::create([
             'name' => 'LigaHub Municipal',
@@ -149,6 +142,15 @@ class DatabaseSeeder extends Seeder
             'minute' => 76,
             'extra_minute' => null,
             'notes' => 'Segundo gol local.',
+        ]);
+
+        MatchEvent::create([
+            'fixture_id' => $firstFixture->id,
+            'team_id' => $teams[1]->id,
+            'player_id' => $awayPlayers[3]->id,
+            'type' => 'goal',
+            'minute' => 84,
+            'notes' => 'Gol visitante.',
         ]);
     }
 }

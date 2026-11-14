@@ -21,7 +21,11 @@ class FixtureFactory extends Factory
             'away_team_id' => Team::factory(),
             'venue_id' => Venue::factory(),
             'matchday' => fake()->numberBetween(1, 38),
-            'scheduled_at' => fake()->dateTimeBetween('+1 week', '+6 months'),
+            'scheduled_at' => function (array $attributes) {
+                $season = Season::withTrashed()->findOrFail($attributes['season_id']);
+
+                return fake()->dateTimeBetween($season->starts_on, $season->ends_on->endOfDay());
+            },
             'status' => 'scheduled',
             'home_score' => null,
             'away_score' => null,

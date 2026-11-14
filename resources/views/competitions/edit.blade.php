@@ -4,7 +4,7 @@
 
         <form method="POST"
               action="{{ route('competitions.update', $competition) }}"
-              class="rounded border bg-white p-6 shadow-sm">
+              class="rounded-lg border border-zinc-700 bg-zinc-900 p-5 sm:p-6">
             @csrf
             @method('PUT')
             @include('competitions._form', [

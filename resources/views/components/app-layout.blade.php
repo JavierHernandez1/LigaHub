@@ -1,41 +1,40 @@
+@props(['title' => 'LigaHub'])
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="es">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title ?? 'LigaHub' }}</title>
+    <title>{{ $title }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @fonts
 </head>
-<body style="margin: 0; background: #101114; color: #f3f4f6; font-family: Arial, sans-serif;">
-    <header style="background: #1b1c21; border-bottom: 1px solid #333; padding: 18px 32px;">
-        <div style="max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;">
-            <a href="{{ route('dashboard') }}" style="color: #ef4444; font-size: 24px; font-weight: bold; text-decoration: none;">LigaHub</a>
-
-            <nav style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap;">
-                <a href="{{ route('dashboard') }}" style="color: #f3f4f6; text-decoration: none;">Panel</a>
-                <a href="{{ route('competitions.index') }}" style="color: #f3f4f6; text-decoration: none;">Competiciones</a>
-
-                @if(auth()->check())
-                    <span style="color: #9ca3af;">{{ auth()->user()->name }}</span>
-
-                    <form method="POST" action="{{ route('logout') }}" style="margin: 0;">
+<body class="min-h-screen bg-zinc-950 text-zinc-100">
+    <header class="border-b border-zinc-800 bg-zinc-900">
+        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
+            <a class="text-2xl font-bold text-red-400" href="{{ route('home') }}">LigaHub</a>
+            <nav aria-label="Principal" class="flex flex-wrap items-center gap-4 text-sm">
+                @auth
+                    <a class="lh-link" href="{{ route('dashboard') }}">Panel</a>
+                    <a class="lh-link" href="{{ route('competitions.index') }}">Competiciones</a>
+                    <a class="lh-link" href="{{ route('fixtures.index') }}">Partidos</a>
+                    @if (auth()->user()->hasRole('admin'))
+                        <a class="lh-link" href="{{ route('admin.dashboard') }}">Administración</a>
+                    @endif
+                    <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" style="background: #ef4444; color: white; border: 0; border-radius: 6px; padding: 9px 14px; cursor: pointer;">
-                            Cerrar sesión
-                        </button>
+                        <button type="submit" class="lh-secondary">Cerrar sesión</button>
                     </form>
-                @endif
+                @else
+                    <a class="lh-link" href="{{ route('login') }}">Iniciar sesión</a>
+                    <a class="lh-secondary" href="{{ route('register') }}">Crear cuenta</a>
+                @endauth
             </nav>
         </div>
     </header>
-
-    <main style="max-width: 1200px; margin: 0 auto; padding: 32px 20px;">
-        @if(session('success'))
-            <div style="background: #14532d; color: #dcfce7; padding: 14px; border-radius: 8px; margin-bottom: 20px;">
-                {{ session('success') }}
-            </div>
+    <main class="mx-auto max-w-6xl px-5 py-8">
+        @if (session('success'))
+            <p role="status" class="mb-5 rounded-lg bg-emerald-950 p-4 text-emerald-100">{{ session('success') }}</p>
         @endif
-
         {{ $slot }}
     </main>
 </body>

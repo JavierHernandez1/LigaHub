@@ -1,61 +1,30 @@
-# Modelo de datos LigaHub
+# Modelo de datos de LigaHub
 
-## Objetivo
+El esquema se ejecuta en SQLite. [Diagrama de la entrega](modelo-base-datos.svg) · [Fuente DOT](modelo-base-datos.dot).
 
-La base de datos se ha preparado para sostener la API principal de LigaHub sin depender de cambios estructurales tardios. El modelo cubre competiciones, temporadas, categorias, equipos, jugadores, sedes, partidos y eventos de partido.
+## Entidades y relaciones
 
-## Entidades principales
+| Tabla | Contenido y relaciones |
+| --- | --- |
+| `users` | Cuenta de Fortify, con email único y un rol. |
+| `competitions` | Liga, copa o torneo con slug único. Tiene temporadas. El organizador es un texto descriptivo. |
+| `categories` | División por edad y género. Tiene temporadas. |
+| `seasons` | Pertenece a competición y categoría. Tiene partidos y afiliaciones. Sus equipos se deducen de las afiliaciones. |
+| `venues` | Sede opcional de equipos y partidos. |
+| `teams` | Equipos con slug único, afiliaciones y partidos como local o visitante. |
+| `players` | Ficha personal, documento opcional único y relaciones con clubes y eventos. |
+| `player_team` | Pivote entre jugador y equipo por temporada. ID propio, dorsal, posición, alta, baja y capitanía. |
+| `fixtures` | Temporada, local, visitante, sede opcional, jornada, fecha, estado y marcador. Tiene eventos. |
+| `match_events` | Partido, equipo, jugador opcional, tipo, minuto, añadido y notas. |
 
-- `competitions`: representa una liga, copa o torneo. Agrupa temporadas y permite reutilizar la misma competicion varios anos.
-- `categories`: separa divisiones como senior, sub-18, masculino, femenino o mixto.
-- `seasons`: une competicion y categoria en un periodo concreto. Es el eje del calendario y de las plantillas.
-- `venues`: almacena campos o estadios para equipos y partidos.
-- `teams`: representa clubes o equipos participantes.
-- `players`: almacena jugadores independientes de un equipo concreto, porque un jugador puede cambiar de equipo entre temporadas.
-- `fixtures`: representa partidos programados o finalizados, con equipo local, visitante, jornada, sede y marcador.
-- `match_events`: registra goles, tarjetas, asistencias u otros sucesos ligados a un partido, equipo y jugador.
-- `player_team`: tabla pivote N:N entre jugadores y equipos con datos adicionales de plantilla por temporada.
+## Integridad y decisiones del Sprint 02
 
-## Relaciones
+- **Partido.** La migración correctora añade `fixtures_distinct_teams` y `fixtures_complete_score`. Local y visitante deben diferir. Un marcador sin informar usa dos nulos. Un marcador informado usa dos valores, incluido 0-0. La combinación temporada, jornada, local y visitante es única.
+- **Afiliación.** `player_id + season_id` permite un equipo por jugador y temporada. El dorsal es único en el equipo y la temporada. El cambio de equipo se admite en otra temporada. Se modifica la fila por su ID o filtrando la temporada antes de resolverla. Alta y baja son inclusivas; una baja nula deja la afiliación abierta.
+- **Acta.** Al guardar un evento con Eloquent, el equipo debe disputar el partido y el jugador, cuando está informado, debe estar afiliado a ese equipo y temporada en la fecha del encuentro. Se comprueba en altas y ediciones. Los datos de siembra pasan por el mismo guardado. Las escrituras masivas que omiten los eventos de modelo quedan fuera de esta regla de aplicación.
+- **Jugadores sin ficha y suplencias.** Gol, amarilla y roja admiten jugador sin ficha con una nota identificativa. Una asistencia o sustitución exige un jugador inscrito. Se admite un suplente inscrito. La sustitución registra un jugador y una descripción opcional. El esquema actual carece de alineaciones, pareja entrante/saliente y control de minutos jugados.
+- **Marcador.** Es el resultado oficial introducido en el partido. El acta admite un registro parcial y sus cambios son independientes del marcador. La siembra sí incluye los tres goles del 2-1 y una tarjeta.
+- **Histórico.** Las relaciones del partido recuperan local y visitante aunque tengan borrado lógico. Las referencias de jugador y equipo en el acta conservan ese contexto. Un equipo retirado se puede conservar en su posición original al editar un partido, y queda excluido de nuevas asignaciones. Un borrado físico del partido elimina sus eventos por cascada.
+- **Edición de partido con acta.** El formulario conserva temporada, equipos y día del encuentro cuando ya hay eventos, para proteger la validez de las afiliaciones que se usaron.
 
-- Una `competition` tiene muchas `seasons`.
-- Una `category` tiene muchas `seasons`.
-- Una `season` tiene muchos `fixtures`.
-- Un `venue` tiene muchos `teams` y muchos `fixtures`.
-- Un `team` puede tener muchos `players` y un `player` puede pertenecer a muchos `teams`.
-- La relacion `team`/`player` pasa por `player_team`, que guarda `season_id`, dorsal, posicion, fecha de alta, fecha de baja y si es capitan.
-- Un `fixture` pertenece a una temporada, un equipo local, un equipo visitante y opcionalmente una sede.
-- Un `fixture` tiene muchos `match_events`.
-
-## Restricciones e indices
-
-- Slugs unicos en competiciones, categorias y equipos para URLs/API.
-- `seasons` impide duplicar la misma temporada dentro de una competicion y categoria.
-- `fixtures` impide duplicar el mismo partido dentro de una jornada.
-- `player_team` impide que un jugador este inscrito en dos equipos durante la misma temporada.
-- `player_team` impide repetir dorsal dentro de un mismo equipo y temporada.
-- Indices en estado, jornada, ciudad, nombres, fecha del partido y tipo de evento para consultas habituales de la API.
-
-## Borrado logico
-
-Se aplica `SoftDeletes` a entidades que pueden necesitar historico: competiciones, categorias, temporadas, sedes, equipos, jugadores y partidos. Los eventos de partido no usan borrado logico porque forman parte del acta de un partido y, si se borra el partido fisicamente, se eliminan en cascada.
-
-## Datos de prueba
-
-El seeder es reproducible:
-
-- 1 usuario administrador.
-- 1 competicion.
-- 1 categoria.
-- 1 temporada activa.
-- 4 equipos con sede.
-- 24 jugadores repartidos en plantillas.
-- 4 partidos.
-- 3 eventos de partido.
-
-## Comprobacion rapida
-
-```bash
-php artisan migrate:fresh --seed
-php artisan test --filter=DatabaseModelTest
-```
+Las restricciones SQL se prueban con escrituras directas. Las pruebas de afiliación y acta ejecutan el guardado de Eloquent. Los pasos de reconstrucción y rollback están en [la guía de defensa](sprints-02-03.md).

@@ -1,58 +1,60 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# LigaHub
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Proyecto de Javier Hernández del Pozo para DWES 2026/2027. LigaHub reúne competiciones y partidos de fútbol amateur. Esta entrega contiene autenticación con Fortify, gestión de competiciones y un flujo web de partidos con consulta del acta y de plantillas.
 
-## About Laravel
+## Carpeta de entrega
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Abre **`C:\Users\javi\Herd\LigaHub`** en PhpStorm o Herd. En esa raíz están `artisan`, `composer.lock`, `package-lock.json` y la migración `2026_11_14_000001_enforce_fixture_integrity.php`. La subcarpeta `LigaHub/` conserva una versión anterior del Sprint 02. Al preparar la entrega, comprime los archivos de la raíz actual y omite esa subcarpeta. La regla `export-ignore` también la excluye de los futuros archivos generados con `git archive`. Esos archivos de Git solo incluyen cambios que ya estén en el commit exportado.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Incluye los archivos nuevos de la raíz, los dos archivos de bloqueo y la documentación. Usa `.env.example` para preparar la configuración del destinatario. Omite `.env`, la base SQLite personal, `vendor/`, `node_modules/` y los directorios de compilados y caché.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Instalación local con Herd
 
-## Learning Laravel
+Usa PHP 8.3 o 8.4 con `pdo_sqlite` y los requisitos de Composer, Composer 2 y Node 24 con npm. La versión bloqueada del proyecto es Laravel 13.35.0 con Fortify 1.41.0 y Vite 8.3.5. La base de desarrollo y entrega es SQLite.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Desde la raíz, en una instalación vacía:
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+composer install
+composer check-platform-reqs
+npm ci
+Copy-Item .env.example .env
+php artisan key:generate
+New-Item -ItemType File -Path database/database.sqlite
+php artisan migrate --seed
+npm run build
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Abre [LigaHub en Herd](http://ligahub.test). El sitio de Herd debe apuntar a la raíz anterior. Comprueba la versión de PHP en el terminal con `php -v` y la del sitio en Herd. En el Mac o Linux se puede usar `cp .env.example .env` y `touch database/database.sqlite` en una instalación nueva. Las dependencias se instalan a partir de los archivos de bloqueo.
 
-## Contributing
+En una base local que ya existe, conserva `.env` y el fichero SQLite. Ejecuta `php artisan migrate` y, para preparar solo las cuentas de demostración, `php artisan db:seed --class=DemoUserSeeder`. La migración identifica el primer partido incompatible y se detiene si encuentra datos que requieren corrección. Si la cuenta antigua de administrador coincide con los datos de la cuenta demo original, el seeder corrige su rol conservando la contraseña. El seeder completo de dominio se ejecuta en una base vacía.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Cuentas de demostración
 
-## Code of Conduct
+Las cuentas nuevas usan la contraseña `password` en entornos `local` y `testing`. El seeder crea una competición, una categoría, una temporada, cuatro sedes, cuatro equipos, veinticuatro afiliaciones, cuatro partidos y cuatro eventos.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Cuenta | Uso |
+| --- | --- |
+| `admin@ligahub.test` | Entra en `/admin` y administra ambos recursos. |
+| `organizer@ligahub.test` | Crea y edita competiciones. Crea, edita y retira partidos. |
+| `coach@ligahub.test` | Consulta partidos y sus plantillas para la fecha del encuentro. |
+| `referee@ligahub.test` | Crea y edita partidos y consulta plantillas. |
+| `fan@ligahub.test` | Consulta competiciones y partidos. El registro público asigna este rol. |
 
-## Security Vulnerabilities
+La entrada pública está en `/`. El panel `/dashboard` enlaza a `/competitions` y `/fixtures`, que requieren sesión. `/fixtures/{fixture}/squads` aplica el permiso de consulta de plantillas. Fortify registra `/login`, `/register`, `/forgot-password`, `/reset-password/{token}` y `POST /logout`. El correo de recuperación se registra localmente con `MAIL_MAILER=log`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Pruebas y defensa
 
-## License
+```powershell
+php artisan route:list -v
+php artisan test
+$env:XDEBUG_MODE = 'coverage'
+php artisan test --coverage --min=85
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+PHPUnit fuerza una base SQLite en memoria y usa notificaciones simuladas en recuperación. La guía de defensa documenta los comandos de reconstrucción que se ejecutan sobre un archivo temporal separado.
+
+- [Correcciones, verificaciones y guion de defensa](docs/sprints-02-03.md)
+- [Modelo de datos y reglas del acta](docs/modelo-base-datos.md)
+- [Diagrama de la versión de entrega](docs/modelo-base-datos.svg)
+- [Diagrama en PNG](docs/modelo-base-datos.png)

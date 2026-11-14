@@ -1,25 +1,31 @@
-@props(['name', 'options' => [], 'selected' => null, 'placeholder' => 'Selecciona una opción'])
+@props(['name', 'id' => null, 'options' => [], 'selected' => null, 'placeholder' => 'Selecciona una opción'])
+
+@php($id ??= $name)
+@php($displayValue = old($name, $selected))
 
 <select
     name="{{ $name }}"
-    id="{{ $name }}"
+    id="{{ $id }}"
     {{ $attributes->merge([
         'class' => 'w-full rounded-lg border border-gray-700 bg-gray-900 px-4 py-3 text-white focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500'
     ]) }}
-    @error($name) aria-invalid="true" aria-describedby="{{ $name }}-error" @enderror
+    @error($name) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
 >
-    <option value="">{{ $placeholder }}</option>
+    @if ($placeholder !== null)
+        <option value="">{{ $placeholder }}</option>
+    @endif
 
     @foreach ($options as $value => $label)
         <option
             value="{{ $value }}"
-            @selected((string) old($name, $selected) === (string) $value)
+            @selected(is_scalar($displayValue) && (string) $displayValue === (string) $value)
         >
             {{ $label }}
         </option>
     @endforeach
+    {{ $slot }}
 </select>
 
 @error($name)
-    <p id="{{ $name }}-error" class="mt-1 text-sm text-red-400">{{ $message }}</p>
+    <p id="{{ $id }}-error" class="mt-1 text-sm text-red-400">{{ $message }}</p>
 @enderror

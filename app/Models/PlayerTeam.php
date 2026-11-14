@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 
@@ -31,9 +32,19 @@ class PlayerTeam extends Pivot
         ];
     }
 
+    public function scopeForFixture(Builder $query, Fixture $fixture, int $teamId): Builder
+    {
+        $date = $fixture->scheduled_at->toDateString();
+
+        return $query->where('season_id', $fixture->season_id)
+            ->where('team_id', $teamId)
+            ->whereDate('joined_on', '<=', $date)
+            ->where(fn (Builder $query) => $query->whereNull('left_on')->orWhereDate('left_on', '>=', $date));
+    }
+
     public function player(): BelongsTo
     {
-        return $this->belongsTo(Player::class);
+        return $this->belongsTo(Player::class)->withTrashed();
     }
 
     public function team(): BelongsTo

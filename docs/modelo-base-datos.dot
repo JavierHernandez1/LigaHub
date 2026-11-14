@@ -1,0 +1,27 @@
+digraph LigaHub {
+    graph [label="LigaHub | Modelo de datos\nRelaciones 1:N. Trazos discontinuos para las referencias opcionales.", labelloc=t, rankdir=TB, pad=0.2, nodesep=0.28, ranksep=0.55, fontname="Arial"];
+    node [shape=record, style="rounded,filled", fillcolor="#F3F6FA", color="#536579", fontname="Arial"];
+    edge [color="#526579", fontname="Arial", fontsize=10];
+    users [label="{users|id, name, email, password|role}"];
+    competitions [label="{competitions|id, name, slug (UQ)|type, organizer}"];
+    categories [label="{categories|id, name, slug (UQ)|age_group, gender}"];
+    seasons [label="{seasons|id, competition_id, category_id|name, starts_on, ends_on, status}"];
+    venues [label="{venues|id, name, city, address, capacity}"];
+    teams [label="{teams|id, venue_id, name, slug (UQ)|city, founded_year}"];
+    players [label="{players|id, first_name, last_name|document_number (UQ), birth_date, preferred_foot}"];
+    player_team [label="{player_team|id, player_id, team_id, season_id|squad_number, position, joined_on, left_on, is_captain|UQ jugador/temporada|UQ equipo/temporada/dorsal}", fillcolor="#EAF5F2"];
+    fixtures [label="{fixtures|id, season_id, venue_id|home_team_id, away_team_id|matchday, scheduled_at, status|home_score, away_score|CHECK equipos distintos|CHECK marcador completo o sin informar}", fillcolor="#FDEDEC"];
+    match_events [label="{match_events|id, fixture_id, team_id, player_id (opcional)|type, minute, extra_minute, notes}"];
+    competitions -> seasons;
+    categories -> seasons;
+    seasons -> fixtures;
+    seasons -> player_team [constraint=false];
+    venues -> teams [style=dashed];
+    venues -> fixtures [style=dashed];
+    teams -> player_team;
+    players -> player_team;
+    teams -> fixtures [label="local y visitante"];
+    fixtures -> match_events;
+    teams -> match_events;
+    players -> match_events [style=dashed];
+}

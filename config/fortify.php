@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\ValidateFortifyForms;
 use Laravel\Fortify\Features;
 
 return [
@@ -101,7 +102,7 @@ return [
     |
     */
 
-    'middleware' => ['web'],
+    'middleware' => ['web', ValidateFortifyForms::class],
 
     /*
     |--------------------------------------------------------------------------
@@ -165,4 +166,4 @@ return [
         Features::registration(),
         Features::resetPasswords(),
     ],
-   ];
+];

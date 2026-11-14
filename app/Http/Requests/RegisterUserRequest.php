@@ -3,26 +3,25 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 
 class RegisterUserRequest extends FormRequest
 {
-    public function authorize(): bool
+    protected function prepareForValidation(): void
     {
-        return true;
+        if (is_string($email = $this->input('email'))) {
+            $this->merge(['email' => Str::lower($email)]);
+        }
     }
 
-    public static function rulesForRegistration(): array
+    public function rules(): array
     {
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'confirmed', Password::min(8)],
+            'password_confirmation' => ['required', 'string'],
         ];
-    }
-
-    public function rules(): array
-    {
-        return self::rulesForRegistration();
     }
 }

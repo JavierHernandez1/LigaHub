@@ -1,12 +1,6 @@
 <x-app-layout>
     <div class="mx-auto max-w-3xl p-6">
-        @if (session('success'))
-            <div class="mb-4 rounded bg-green-100 p-3 text-green-800">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        <article class="rounded border bg-white p-6 shadow-sm">
+        <article class="rounded-lg border border-zinc-700 bg-zinc-900 p-5 sm:p-6">
             <h1 class="mb-4 text-2xl font-bold">{{ $competition->name }}</h1>
 
             <p><strong>Slug:</strong> {{ $competition->slug }}</p>
@@ -20,11 +14,11 @@
 
             <div class="mt-6 flex flex-wrap gap-3">
                 <a href="{{ route('competitions.index') }}"
-                   class="rounded border px-4 py-2">Volver al listado</a>
+                   class="lh-secondary">Volver al listado</a>
 
                 @can('update', $competition)
                     <a href="{{ route('competitions.edit', $competition) }}"
-                       class="rounded bg-blue-600 px-4 py-2 text-white">Editar</a>
+                       class="lh-primary">Editar</a>
                 @endcan
             </div>
         </article>
