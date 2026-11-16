@@ -1,14 +1,30 @@
 <x-app-layout title="Partido | LigaHub">
-    <a class="lh-link text-sm" href="{{ route('fixtures.index') }}">Partidos</a>
-    <h1 class="my-4 text-2xl font-bold">{{ $fixture->homeTeam->name }} &ndash; {{ $fixture->awayTeam->name }}</h1>
-    <p class="text-lg">{{ $fixture->home_score ?? '—' }} : {{ $fixture->away_score ?? '—' }}</p>
-    <p class="mt-2 text-zinc-300">
-        Jornada {{ $fixture->matchday }} · {{ $fixture->scheduled_at->format('d/m/Y H:i') }}
-        · {{ ['scheduled' => 'Programado', 'completed' => 'Finalizado', 'postponed' => 'Aplazado', 'cancelled' => 'Cancelado'][$fixture->status] ?? $fixture->status }}
-    </p>
-    @if ($fixture->referee)
-        <p class="mt-2 text-zinc-300">&Aacute;rbitro {{ $fixture->referee->name }}</p>
-    @endif
+    <a class="lh-link mb-4 inline-flex items-center gap-2 text-sm" href="{{ route('fixtures.index') }}">
+        <i data-lucide="arrow-left" aria-hidden="true"></i> Partidos
+    </a>
+    <header class="lh-banner lh-match">
+        <img src="{{ asset('images/football/municipal-pitch.webp') }}" width="1100" height="550" alt="">
+        <div class="lh-match-content">
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <p class="lh-kicker">Jornada {{ $fixture->matchday }}</p>
+                <x-fixture-status :status="$fixture->status" />
+            </div>
+            <h1 class="lh-match-score">
+                <span><x-team-mark :team="$fixture->homeTeam" class="lh-team-mark-lg" />{{ $fixture->homeTeam->name }}</span>
+                <strong class="lh-score">{{ $fixture->home_score ?? '—' }} <span>:</span> {{ $fixture->away_score ?? '—' }}</strong>
+                <span><x-team-mark :team="$fixture->awayTeam" class="lh-team-mark-lg" />{{ $fixture->awayTeam->name }}</span>
+            </h1>
+            <div class="lh-match-info">
+                <span><i data-lucide="calendar-days" aria-hidden="true"></i> {{ $fixture->scheduled_at->format('d/m/Y · H:i') }}</span>
+                @if ($fixture->venue)
+                    <span><i data-lucide="map-pin" aria-hidden="true"></i> {{ $fixture->venue->name }}</span>
+                @endif
+                @if ($fixture->referee)
+                    <span>Árbitro: {{ $fixture->referee->name }}</span>
+                @endif
+            </div>
+        </div>
+    </header>
     <div class="my-6 flex flex-wrap gap-3">
         @can('viewSquads', $fixture)
             <a class="lh-secondary" href="{{ route('fixtures.squads', $fixture) }}">Consultar plantillas</a>
@@ -26,7 +42,7 @@
         @endcan
     </div>
     @can('recordResult', $fixture)
-        <form method="POST" action="{{ route('fixtures.result', $fixture) }}" class="my-6 max-w-lg space-y-4">
+        <form method="POST" action="{{ route('fixtures.result', $fixture) }}" class="lh-filter max-w-lg">
             @csrf
             @method('PATCH')
             <h2 class="text-xl font-semibold">Registrar resultado</h2>
@@ -44,21 +60,25 @@
         </form>
     @endcan
     <h2 class="mb-3 text-xl font-semibold">Eventos del acta</h2>
-    <ul class="divide-y divide-zinc-800">
+    <ul class="lh-list">
         @forelse ($fixture->events->sortBy('minute') as $event)
-            <li class="py-3">
-                <span class="font-semibold">{{ $event->minute }}{{ $event->extra_minute ? '+'.$event->extra_minute : '' }}′</span>
-                {{ ['goal' => 'Gol', 'assist' => 'Asistencia', 'yellow_card' => 'Amarilla', 'red_card' => 'Roja', 'substitution' => 'Sustitución'][$event->type] ?? $event->type }}
-                · {{ $event->team->name }}
-                @if ($event->player)
-                    · {{ $event->player->first_name }} {{ $event->player->last_name }}
-                @endif
-                @if ($event->notes)
-                    <p class="mt-1 text-sm text-zinc-300">{{ $event->notes }}</p>
-                @endif
+            <li class="lh-event">
+                <span class="lh-event-minute">{{ $event->minute }}{{ $event->extra_minute ? '+'.$event->extra_minute : '' }}′</span>
+                <div class="min-w-0">
+                    <p>
+                        <strong>{{ ['goal' => 'Gol', 'assist' => 'Asistencia', 'yellow_card' => 'Amarilla', 'red_card' => 'Roja', 'substitution' => 'Sustitución'][$event->type] ?? $event->type }}</strong>
+                        · {{ $event->team->name }}
+                        @if ($event->player)
+                            · {{ $event->player->first_name }} {{ $event->player->last_name }}
+                        @endif
+                    </p>
+                    @if ($event->notes)
+                        <p class="mt-1 text-sm text-zinc-300">{{ $event->notes }}</p>
+                    @endif
+                </div>
             </li>
         @empty
-            <li class="py-3 text-zinc-300">Sin eventos registrados.</li>
+            <li class="lh-empty">Sin eventos registrados.</li>
         @endforelse
     </ul>
 </x-app-layout>

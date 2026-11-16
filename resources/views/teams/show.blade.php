@@ -1,7 +1,11 @@
 <x-app-layout :title="$team->name.' | LigaHub'">
-    <a class="lh-link text-sm" href="{{ route('teams.index') }}">Equipos</a>
-    <h1 class="my-4 text-2xl font-bold">{{ $team->name }}</h1>
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <a class="lh-link mb-4 inline-flex items-center gap-2 text-sm" href="{{ route('teams.index') }}">
+        <i data-lucide="arrow-left" aria-hidden="true"></i> Equipos
+    </a>
+    <x-section-banner :title="$team->name" eyebrow="Club y plantilla" image="team-huddle.webp">
+        <p class="mt-2 text-zinc-200">{{ $team->city }}</p>
+    </x-section-banner>
+    <div class="lh-section-heading mt-6">
         <h2 class="text-xl font-semibold">Plantilla</h2>
         @if ($canManageSquad)
             <a class="lh-primary" href="{{ route('teams.squad.create', $team) }}">Inscribir jugador</a>

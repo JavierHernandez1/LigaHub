@@ -1,11 +1,13 @@
 <x-app-layout title="Partidos | LigaHub">
-    <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-2xl font-bold">Partidos</h1>
-        @can('create', App\Models\Fixture::class)
-            <a class="lh-primary" href="{{ route('fixtures.create') }}">Nuevo partido</a>
-        @endcan
-    </div>
-    <form method="GET" action="{{ route('fixtures.index') }}" class="mb-6 space-y-4">
+    <x-section-banner title="Partidos" eyebrow="Calendario y resultados">
+        <x-slot:actions>
+            @can('create', App\Models\Fixture::class)
+                <a class="lh-primary" href="{{ route('fixtures.create') }}"><i data-lucide="plus" aria-hidden="true"></i> Nuevo partido</a>
+            @endcan
+        </x-slot:actions>
+    </x-section-banner>
+
+    <form method="GET" action="{{ route('fixtures.index') }}" class="lh-filter">
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <div>
                 <x-forms.label for="team">Equipo</x-forms.label>
@@ -29,19 +31,16 @@
         @if (auth()->user()->hasRole('referee'))
             <x-forms.checkbox name="mine" :checked="(bool) ($filters['mine'] ?? false)">Mis partidos asignados</x-forms.checkbox>
         @endif
-        <button type="submit" class="lh-primary">Filtrar</button>
-        <a class="lh-secondary" href="{{ route('fixtures.index') }}">Limpiar</a>
+        <div class="flex flex-wrap gap-2">
+            <button type="submit" class="lh-primary"><i data-lucide="list-filter" aria-hidden="true"></i> Filtrar</button>
+            <a class="lh-secondary" href="{{ route('fixtures.index') }}">Limpiar</a>
+        </div>
     </form>
-    <ul class="divide-y divide-zinc-800 border-y border-zinc-800">
+    <ul class="lh-list">
         @forelse ($fixtures as $fixture)
-            <li class="flex flex-wrap items-center justify-between gap-2 py-4">
-                <a class="lh-link font-semibold" href="{{ route('fixtures.show', $fixture) }}">
-                    {{ $fixture->homeTeam->name }} &ndash; {{ $fixture->awayTeam->name }}
-                </a>
-                <span class="text-sm text-zinc-300">{{ $fixture->scheduled_at->format('d/m/Y H:i') }}</span>
-            </li>
+            <li><x-fixture-row :fixture="$fixture" /></li>
         @empty
-            <li class="py-4 text-zinc-300">Todavía no hay partidos.</li>
+            <li class="lh-empty"><i data-lucide="calendar-days" aria-hidden="true"></i> No hay partidos con estos filtros.</li>
         @endforelse
     </ul>
     <div class="mt-5">{{ $fixtures->links() }}</div>

@@ -35,7 +35,7 @@ class FixtureController extends Controller
     {
         Gate::authorize('view', $fixture);
 
-        return view('fixtures.show', ['fixture' => $fixture->load(['homeTeam', 'awayTeam', 'referee', 'events.team', 'events.player'])]);
+        return view('fixtures.show', ['fixture' => $fixture->load(['homeTeam', 'awayTeam', 'venue', 'referee', 'events.team', 'events.player'])]);
     }
 
     public function squads(Request $request, Fixture $fixture, FixtureQueries $queries): View

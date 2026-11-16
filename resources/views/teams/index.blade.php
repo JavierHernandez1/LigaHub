@@ -1,13 +1,19 @@
 <x-app-layout title="Equipos | LigaHub">
-    <h1 class="mb-6 text-2xl font-bold">Equipos</h1>
-    <ul class="divide-y divide-zinc-800 border-y border-zinc-800">
+    <x-section-banner title="Equipos" eyebrow="Clubes y plantillas" image="team-huddle.webp" />
+    <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @forelse ($teams as $team)
-            <li class="flex flex-wrap items-center justify-between gap-3 py-4">
-                <a class="lh-link font-semibold" href="{{ route('teams.show', $team) }}">{{ $team->name }}</a>
-                <span class="text-sm text-zinc-300">{{ $team->city }}</span>
+            <li>
+                <a class="lh-module" href="{{ route('teams.show', $team) }}">
+                    <x-team-mark :team="$team" class="lh-team-mark-lg" />
+                    <span class="min-w-0">
+                        <span class="block font-semibold">{{ $team->name }}</span>
+                        <span class="block text-sm text-zinc-300">{{ $team->city }}</span>
+                    </span>
+                    <i class="ml-auto shrink-0" data-lucide="chevron-right" aria-hidden="true"></i>
+                </a>
             </li>
         @empty
-            <li class="py-4 text-zinc-300">No hay equipos disponibles.</li>
+            <li class="lh-empty col-span-full"><i data-lucide="users" aria-hidden="true"></i> No hay equipos disponibles.</li>
         @endforelse
     </ul>
     <div class="mt-5">{{ $teams->links() }}</div>

@@ -13,7 +13,7 @@ class FixtureQueries
 {
     public function paginate(array $filters, User $user): LengthAwarePaginator
     {
-        return Fixture::with(['homeTeam', 'awayTeam'])
+        return Fixture::with(['homeTeam', 'awayTeam', 'venue'])
             ->when($filters['mine'] ?? false, fn (Builder $query) => $query->assignedTo($user))
             ->when($filters['team'] ?? null, fn (Builder $query, $id) => $query->involvingTeam((int) $id))
             ->when($filters['status'] ?? null, fn (Builder $query, $status) => $query->withStatus($status))
