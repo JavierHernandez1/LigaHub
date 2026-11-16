@@ -15,6 +15,7 @@ class FixtureQueries
     {
         return Fixture::with(['homeTeam', 'awayTeam', 'venue'])
             ->when($filters['mine'] ?? false, fn (Builder $query) => $query->assignedTo($user))
+            ->when($filters['season'] ?? null, fn (Builder $query, $id) => $query->where('season_id', $id))
             ->when($filters['team'] ?? null, fn (Builder $query, $id) => $query->involvingTeam((int) $id))
             ->when($filters['status'] ?? null, fn (Builder $query, $status) => $query->withStatus($status))
             ->scheduledBetween($filters['from'] ?? null, $filters['until'] ?? null)

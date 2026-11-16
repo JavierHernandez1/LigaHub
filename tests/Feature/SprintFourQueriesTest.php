@@ -14,6 +14,32 @@ class SprintFourQueriesTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_competition_seasons_link_to_an_isolated_calendar(): void
+    {
+        $competition = Competition::factory()->create();
+        $season = Season::factory()->for($competition)->create(['name' => 'Temporada principal']);
+        $deletedSeason = Season::factory()->for($competition)->create(['name' => 'Temporada retirada']);
+        $otherSeason = Season::factory()->create(['name' => 'Temporada ajena']);
+        $deletedSeason->delete();
+        $fixture = Fixture::factory()->for($season)->completed()->create();
+        $scheduled = Fixture::factory()->for($season)->create();
+        $other = Fixture::factory()->for($otherSeason)->completed()->create();
+        $calendar = route('fixtures.index', ['season' => $season->id]);
+
+        $this->get($calendar)->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create())->get(route('competitions.show', $competition))
+            ->assertOk()->assertSeeText($season->name)->assertSee($calendar)
+            ->assertDontSeeText($deletedSeason->name)->assertDontSeeText($otherSeason->name);
+
+        $this->get($calendar.'&status=completed')
+            ->assertOk()->assertSee(route('fixtures.show', $fixture))
+            ->assertDontSee(route('fixtures.show', $scheduled))->assertDontSee(route('fixtures.show', $other));
+
+        $this->getJson(route('fixtures.index', ['season' => $deletedSeason->id]))
+            ->assertUnprocessable()->assertJsonValidationErrors('season');
+    }
+
     public function test_fixture_filters_compose_for_home_and_away_without_leaking_other_rows(): void
     {
         $team = Team::factory()->create();

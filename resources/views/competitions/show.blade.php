@@ -1,26 +1,46 @@
-<x-app-layout>
-    <div class="mx-auto max-w-3xl p-6">
-        <article class="rounded-lg border border-zinc-700 bg-zinc-900 p-5 sm:p-6">
-            <h1 class="mb-4 text-2xl font-bold">{{ $competition->name }}</h1>
+<x-app-layout :title="$competition->name.' | LigaHub'">
+    <a class="lh-link mb-4 inline-flex items-center gap-2 text-sm" href="{{ route('competitions.index') }}">
+        <i data-lucide="arrow-left" aria-hidden="true"></i> Competiciones
+    </a>
+    <x-section-banner :title="$competition->name"
+        :eyebrow="App\Models\Competition::TYPES[$competition->type] ?? $competition->type">
+        @if ($competition->organizer)
+            <p class="mt-2 text-zinc-200">{{ $competition->organizer }}</p>
+        @endif
+        <x-slot:actions>
+            @can('update', $competition)
+                <a class="lh-primary" href="{{ route('competitions.edit', $competition) }}">Editar competición</a>
+            @endcan
+        </x-slot:actions>
+    </x-section-banner>
 
-            <p><strong>Slug:</strong> {{ $competition->slug }}</p>
-            <p><strong>Tipo:</strong> {{ $competition->type }}</p>
-            <p><strong>Organizador:</strong> {{ $competition->organizer ?: 'Sin especificar' }}</p>
+    @if ($competition->description)
+        <p class="mt-5 max-w-3xl whitespace-pre-line text-zinc-300">{{ $competition->description }}</p>
+    @endif
 
-            <div class="mt-4">
-                <h2 class="font-semibold">Descripción</h2>
-                <p class="mt-1 whitespace-pre-line">{{ $competition->description ?: 'Sin descripción.' }}</p>
-            </div>
-
-            <div class="mt-6 flex flex-wrap gap-3">
-                <a href="{{ route('competitions.index') }}"
-                   class="lh-secondary">Volver al listado</a>
-
-                @can('update', $competition)
-                    <a href="{{ route('competitions.edit', $competition) }}"
-                       class="lh-primary">Editar</a>
-                @endcan
-            </div>
-        </article>
-    </div>
+    <section class="mt-8" aria-labelledby="temporadas">
+        <div class="lh-section-heading"><h2 id="temporadas">Temporadas</h2></div>
+        <ul class="lh-season-list">
+            @forelse ($seasons as $season)
+                <li>
+                    <div class="min-w-0">
+                        <h3 class="font-bold">{{ $season->name }}</h3>
+                        @if ($season->category)
+                            <p class="text-sm text-zinc-300">{{ $season->category->name }}</p>
+                        @endif
+                        <p class="mt-1 text-sm text-zinc-300">
+                            <time datetime="{{ $season->starts_on->toDateString() }}">{{ $season->starts_on->format('d/m/Y') }}</time>
+                            –
+                            <time datetime="{{ $season->ends_on->toDateString() }}">{{ $season->ends_on->format('d/m/Y') }}</time>
+                        </p>
+                    </div>
+                    <a class="lh-secondary" href="{{ route('fixtures.index', ['season' => $season->id]) }}">
+                        <i data-lucide="calendar-days" aria-hidden="true"></i> Ver calendario
+                    </a>
+                </li>
+            @empty
+                <li class="text-zinc-300">Todavía no hay temporadas registradas.</li>
+            @endforelse
+        </ul>
+    </section>
 </x-app-layout>

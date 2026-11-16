@@ -8,7 +8,11 @@
     </x-section-banner>
 
     <form method="GET" action="{{ route('fixtures.index') }}" class="lh-filter">
-        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+            <div class="min-w-0 lg:col-span-2">
+                <x-forms.label for="season">Temporada</x-forms.label>
+                <x-forms.select name="season" :options="$seasons" :selected="$filters['season'] ?? null" placeholder="Todas" />
+            </div>
             <div>
                 <x-forms.label for="team">Equipo</x-forms.label>
                 <x-forms.select name="team" :options="$teams" :selected="$filters['team'] ?? null" placeholder="Todos" />

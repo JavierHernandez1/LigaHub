@@ -4,8 +4,9 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Manrope', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Barlow Condensed', 'Arial Narrow', var(--font-sans);
 }
 
 @layer components {
@@ -29,7 +30,7 @@
     .lh-skip:not(:focus) { clip-path: inset(50%); }
     .lh-header { position: relative; z-index: 2; border-bottom: 1px solid var(--lh-border); background: #121216; }
     .lh-header-inner { min-height: 4.5rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; padding-block: .75rem; }
-    .lh-brand { display: inline-flex; align-items: center; gap: .625rem; font-size: 1.5rem; font-weight: 700; }
+    .lh-brand { display: inline-flex; align-items: center; gap: .625rem; font: 700 1.75rem/1 var(--font-display); }
     .lh-brand-icon, .lh-icon-button {
         display: grid; place-items: center; width: 2.375rem; height: 2.375rem; border-radius: 6px;
     }
@@ -80,12 +81,14 @@
         display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
         min-height: min(32rem, 70svh); padding-block: 3.5rem;
     }
-    .lh-hero h1 { max-width: 100%; font-size: 6.5rem; font-weight: 800; line-height: .98; overflow-wrap: anywhere; }
+    .lh-hero h1 {
+        max-width: 100%; font: 700 8rem/.9 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere;
+    }
     .lh-hero-copy { margin-block: 1.1rem 1.6rem; font-size: 1.25rem; color: #e2e2eb; }
     .lh-hero .lh-kicker { margin-bottom: 1rem; }
 
     .lh-section-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
-    .lh-section-heading h2 { margin-top: .375rem; font-size: 1.625rem; font-weight: 700; line-height: 1.2; }
+    .lh-section-heading h2 { margin-top: .375rem; font: 700 2rem/1.1 var(--font-display); }
 
     .lh-feature {
         min-height: 12rem; display: flex; align-items: end; border: 1px solid var(--lh-border);
@@ -107,7 +110,7 @@
         display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end;
         min-height: 11rem; gap: 1rem; padding: 1.5rem;
     }
-    .lh-banner h1 { margin-top: .375rem; font-size: 2.75rem; font-weight: 760; line-height: 1.06; overflow-wrap: anywhere; }
+    .lh-banner h1 { margin-top: .375rem; font: 700 3.25rem/1.05 var(--font-display); overflow-wrap: anywhere; }
     .lh-filter, .lh-list, .lh-module, .lh-entry, .lh-empty {
         border: 1px solid var(--lh-border); border-radius: 8px; background: var(--lh-surface);
     }
@@ -119,6 +122,11 @@
     .lh-module { min-height: 5rem; overflow-wrap: anywhere; }
     .lh-module:hover { border-color: var(--lh-red); background: #202026; }
     .lh-entry { align-items: flex-start; overflow-wrap: anywhere; }
+    .lh-season-list { display: grid; gap: .75rem; }
+    .lh-season-list > li {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;
+        padding: 1rem; border: 1px solid var(--lh-border); border-radius: 8px; background: var(--lh-surface);
+    }
     .lh-notice { margin-bottom: 1.25rem; border: 1px solid #356653; border-radius: 6px; background: #172b23; color: #c1f3d9; }
 
     .lh-status {
@@ -171,7 +179,7 @@
     .lh-auth::after { background: linear-gradient(90deg, #101013eb, #101013df 40%, #10101329 78%); }
     .lh-auth-inner { display: grid; align-items: center; min-height: min(43rem, calc(100svh - 8rem)); padding-block: 2.5rem; }
     .lh-auth-form { max-width: 29rem; background: #151519f5; border: 1px solid var(--lh-border); border-radius: 8px; padding: 1.75rem; }
-    .lh-auth-form h1 { margin-top: .375rem; }
+    .lh-auth-form h1 { margin-top: .375rem; font: 700 2.5rem/1.05 var(--font-display); }
 
     @media (max-width: 55rem) {
         .lh-nav { width: 100%; }
@@ -190,16 +198,16 @@
         .lh-header-inner { min-height: 3.75rem; }
         .lh-page { padding-block: 1.375rem 2.5rem; }
         .lh-hero-content { min-height: min(24rem, 72svh); justify-content: flex-end; padding-block: 2.25rem; }
-        .lh-hero h1 { max-width: 100%; font-size: 4.25rem; }
+        .lh-hero h1 { max-width: 100%; font-size: 5.25rem; }
         .lh-hero-copy { margin-block: .875rem 1.25rem; font-size: 1rem; }
         .lh-hero-image img { object-position: 69% 52%; }
         .lh-hero::after { background: linear-gradient(0deg, #0a090efc 3%, #0a090e8c 54%, #0a090e19 100%); }
         .lh-banner-content { min-height: 9.5rem; padding: 1rem; }
-        .lh-banner h1 { font-size: 2rem; }
+        .lh-banner h1 { font-size: 2.5rem; }
         .lh-banner::after { background: linear-gradient(90deg, #101015f5, #101015a0 80%); }
         .lh-match::after { background: #0c0c12ce; }
         .lh-match-content { padding: 1rem; }
-        .lh-match h1 { font-size: 1rem; }
+        .lh-match h1 { font-size: 1.25rem; }
         .lh-match-score { gap: .5rem; }
         .lh-match-score .lh-score { font-size: 1.25rem; min-width: 0; }
         .lh-fixture-teams { gap: .375rem; }
@@ -210,7 +218,7 @@
         .lh-auth::after { background: #10101380; }
     }
     @media (max-width: 22rem) {
-        .lh-hero h1 { font-size: 3.375rem; }
+        .lh-hero h1 { font-size: 4.125rem; }
         .lh-fixture-row { padding-inline: .625rem; }
         .lh-fixture-team { font-size: .8125rem; }
     }

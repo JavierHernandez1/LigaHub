@@ -28,6 +28,10 @@ class FixtureController extends Controller
             'fixtures' => $queries->paginate($filters, $request->user()),
             'filters' => $filters,
             'teams' => Team::withTrashed()->orderBy('name')->pluck('name', 'id')->all(),
+            'seasons' => Season::with('competition:id,name')->orderByDesc('starts_on')->orderByDesc('id')->get()
+                ->mapWithKeys(fn (Season $season) => [
+                    $season->id => $season->competition ? $season->competition->name.' · '.$season->name : $season->name,
+                ])->all(),
         ]);
     }
 

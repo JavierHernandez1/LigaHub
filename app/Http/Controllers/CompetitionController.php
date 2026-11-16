@@ -53,7 +53,9 @@ class CompetitionController extends Controller
     {
         Gate::authorize('view', $competition);
 
-        return view('competitions.show', compact('competition'));
+        $seasons = $competition->seasons()->with('category')->orderByDesc('starts_on')->orderByDesc('id')->get();
+
+        return view('competitions.show', compact('competition', 'seasons'));
     }
 
     public function edit(Competition $competition): View
