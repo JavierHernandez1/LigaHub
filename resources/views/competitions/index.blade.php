@@ -11,6 +11,17 @@
             @endcan
         </div>
 
+        <form method="GET" action="{{ route('competitions.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
+            <div class="w-full sm:w-52">
+                <x-forms.label for="type">Tipo</x-forms.label>
+                <x-forms.select name="type" :options="App\Models\Competition::TYPES" :selected="$filters['type'] ?? null" placeholder="Todos" />
+            </div>
+            <div class="py-3">
+                <x-forms.checkbox name="active" :checked="(bool) ($filters['active'] ?? false)">Temporada activa hoy</x-forms.checkbox>
+            </div>
+            <button type="submit" class="lh-primary">Filtrar</button>
+            <a class="lh-secondary" href="{{ route('competitions.index') }}">Limpiar</a>
+        </form>
         @forelse ($competitions as $competition)
             <article class="mb-4 rounded-lg border border-zinc-700 bg-zinc-900 p-5">
                 <h2 class="text-lg font-semibold">

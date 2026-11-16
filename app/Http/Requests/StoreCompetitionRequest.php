@@ -29,7 +29,7 @@ class StoreCompetitionRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'slug' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique('competitions', 'slug')->ignore($this->route('competition'))],
             'description' => ['nullable', 'string', 'max:10000'],
-            'type' => ['required', 'string', 'max:50', Rule::in(['league', 'cup', 'tournament'])],
+            'type' => ['required', 'string', 'max:50', Rule::in(array_keys(Competition::TYPES))],
             'organizer' => ['nullable', 'string', 'max:255'],
         ];
     }

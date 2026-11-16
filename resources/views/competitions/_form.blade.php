@@ -9,7 +9,7 @@
     </div>
     <div>
         <x-forms.label for="type" value="Tipo de competición" required />
-        <x-forms.select name="type" :options="['league' => 'Liga', 'cup' => 'Copa', 'tournament' => 'Torneo']"
+        <x-forms.select name="type" :options="App\Models\Competition::TYPES"
             :selected="$competition?->type ?? 'league'" required />
     </div>
     <div>

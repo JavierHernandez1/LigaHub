@@ -2,23 +2,29 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\FixtureFiltersRequest;
 use App\Http\Requests\SaveFixtureRequest;
 use App\Models\Fixture;
-use App\Models\PlayerTeam;
 use App\Models\Season;
 use App\Models\Team;
+use App\Services\FixtureQueries;
+use App\Services\FixtureScheduling;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class FixtureController extends Controller
 {
-    public function index(): View
+    public function index(FixtureFiltersRequest $request, FixtureQueries $queries): View
     {
         Gate::authorize('viewAny', Fixture::class);
 
+        $filters = $request->validated();
+
         return view('fixtures.index', [
-            'fixtures' => Fixture::with(['homeTeam', 'awayTeam'])->orderByDesc('scheduled_at')->orderByDesc('id')->paginate(10),
+            'fixtures' => $queries->paginate($filters),
+            'filters' => $filters,
+            'teams' => Team::withTrashed()->orderBy('name')->pluck('name', 'id')->all(),
         ]);
     }
 
@@ -29,16 +35,11 @@ class FixtureController extends Controller
         return view('fixtures.show', ['fixture' => $fixture->load(['homeTeam', 'awayTeam', 'events.team', 'events.player'])]);
     }
 
-    public function squads(Fixture $fixture): View
+    public function squads(Fixture $fixture, FixtureQueries $queries): View
     {
         Gate::authorize('viewSquads', $fixture);
 
-        $teams = collect([$fixture->homeTeam, $fixture->awayTeam]);
-        $squads = $teams->mapWithKeys(fn (Team $team) => [
-            $team->id => PlayerTeam::forFixture($fixture, $team->id)->with('player')->orderBy('squad_number')->get(),
-        ]);
-
-        return view('fixtures.squads', compact('fixture', 'teams', 'squads'));
+        return view('fixtures.squads', ['fixture' => $fixture, ...$queries->squads($fixture)]);
     }
 
     public function create(): View
@@ -48,9 +49,9 @@ class FixtureController extends Controller
         return $this->form(new Fixture);
     }
 
-    public function store(SaveFixtureRequest $request): RedirectResponse
+    public function store(SaveFixtureRequest $request, FixtureScheduling $scheduling): RedirectResponse
     {
-        return redirect()->route('fixtures.show', Fixture::create($request->fixtureData()))
+        return redirect()->route('fixtures.show', $scheduling->save($request->fixtureData()))
             ->with('success', 'Partido creado.');
     }
 
@@ -61,9 +62,9 @@ class FixtureController extends Controller
         return $this->form($fixture);
     }
 
-    public function update(SaveFixtureRequest $request, Fixture $fixture): RedirectResponse
+    public function update(SaveFixtureRequest $request, Fixture $fixture, FixtureScheduling $scheduling): RedirectResponse
     {
-        $fixture->update($request->fixtureData());
+        $scheduling->save($request->fixtureData(), $fixture);
 
         return redirect()->route('fixtures.show', $fixture)->with('success', 'Partido actualizado.');
     }

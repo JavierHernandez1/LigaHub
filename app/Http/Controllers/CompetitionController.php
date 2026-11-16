@@ -5,21 +5,30 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCompetitionRequest;
 use App\Http\Requests\UpdateCompetitionRequest;
 use App\Models\Competition;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 class CompetitionController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         Gate::authorize('viewAny', Competition::class);
 
+        $filters = $request->validate([
+            'type' => ['nullable', 'string', Rule::in(array_keys(Competition::TYPES))],
+            'active' => ['sometimes', 'boolean'],
+        ]);
         $competitions = Competition::query()
-            ->latest()
-            ->paginate(10);
+            ->when($filters['type'] ?? null, fn (Builder $query, $type) => $query->ofType($type))
+            ->when($request->boolean('active'), fn (Builder $query) => $query->activeOn(today()->toDateString()))
+            ->latest()->orderByDesc('id')
+            ->paginate(10)->appends($filters);
 
-        return view('competitions.index', compact('competitions'));
+        return view('competitions.index', compact('competitions', 'filters'));
     }
 
     public function create(): View

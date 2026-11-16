@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\SeasonFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -58,5 +59,12 @@ class Season extends Model
             ->using(PlayerTeam::class)
             ->select('teams.*')
             ->distinct();
+    }
+
+    public function scopeActiveOn(Builder $query, string $day): Builder
+    {
+        return $query->where('status', 'active')
+            ->whereDate('starts_on', '<=', $day)
+            ->whereDate('ends_on', '>=', $day);
     }
 }

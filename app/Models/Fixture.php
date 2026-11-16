@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\FixtureFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -58,5 +59,23 @@ class Fixture extends Model
     public function events(): HasMany
     {
         return $this->hasMany(MatchEvent::class);
+    }
+
+    public function scopeInvolvingTeam(Builder $query, int $teamId): Builder
+    {
+        return $query->where(fn (Builder $match) => $match
+            ->where('home_team_id', $teamId)->orWhere('away_team_id', $teamId));
+    }
+
+    public function scopeScheduledBetween(Builder $query, ?string $from, ?string $until): Builder
+    {
+        return $query
+            ->when($from, fn (Builder $matches) => $matches->where('scheduled_at', '>=', $from.' 00:00:00'))
+            ->when($until, fn (Builder $matches) => $matches->where('scheduled_at', '<=', $until.' 23:59:59'));
+    }
+
+    public function scopeWithStatus(Builder $query, string $status): Builder
+    {
+        return $query->where('status', $status);
     }
 }
