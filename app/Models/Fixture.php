@@ -22,6 +22,7 @@ class Fixture extends Model
         'home_team_id',
         'away_team_id',
         'venue_id',
+        'referee_id',
         'matchday',
         'scheduled_at',
         'status',
@@ -33,6 +34,7 @@ class Fixture extends Model
     {
         return [
             'scheduled_at' => 'datetime',
+            'referee_id' => 'integer',
         ];
     }
 
@@ -56,6 +58,11 @@ class Fixture extends Model
         return $this->belongsTo(Venue::class);
     }
 
+    public function referee(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
     public function events(): HasMany
     {
         return $this->hasMany(MatchEvent::class);
@@ -77,5 +84,10 @@ class Fixture extends Model
     public function scopeWithStatus(Builder $query, string $status): Builder
     {
         return $query->where('status', $status);
+    }
+
+    public function scopeAssignedTo(Builder $query, User $referee): Builder
+    {
+        return $query->where('referee_id', $referee->id);
     }
 }

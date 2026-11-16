@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\TeamFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,6 +43,16 @@ class Team extends Model
                 'is_captain',
             ])
             ->withTimestamps();
+    }
+
+    public function coaches(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'team_coach');
+    }
+
+    public function scopeManagedBy(Builder $query, User $coach): Builder
+    {
+        return $query->whereHas('coaches', fn (Builder $users) => $users->whereKey($coach->id)->withRole('coach'));
     }
 
     public function squadMemberships(): HasMany

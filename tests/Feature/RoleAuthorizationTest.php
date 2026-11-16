@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Competition;
+use App\Models\Fixture;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -49,17 +51,20 @@ class RoleAuthorizationTest extends TestCase
         $organizer = User::factory()->create(['role' => 'organizer']);
         $admin = User::factory()->create(['role' => 'admin']);
 
-        $this->assertFalse($fan->can('create', \App\Models\Competition::class));
-        $this->assertTrue($organizer->can('create', \App\Models\Competition::class));
-        $this->assertTrue($admin->can('create', \App\Models\Competition::class));
+        $this->assertFalse($fan->can('create', Competition::class));
+        $this->assertTrue($organizer->can('create', Competition::class));
+        $this->assertTrue($admin->can('create', Competition::class));
     }
 
-    public function test_fixture_policy_allows_referees_to_manage_fixtures(): void
+    public function test_fixture_policy_limits_referees_to_results_of_assigned_fixtures(): void
     {
         $referee = User::factory()->create(['role' => 'referee']);
         $fan = User::factory()->create(['role' => 'fan']);
 
-        $this->assertTrue($referee->can('create', \App\Models\Fixture::class));
-        $this->assertFalse($fan->can('create', \App\Models\Fixture::class));
+        $fixture = Fixture::factory()->create(['referee_id' => $referee->id]);
+        $this->assertTrue($referee->can('recordResult', $fixture));
+        $this->assertFalse($referee->can('create', Fixture::class));
+        $this->assertFalse($fan->can('recordResult', $fixture));
+        $this->assertFalse($fan->can('create', Fixture::class));
     }
 }

@@ -24,6 +24,7 @@ class SaveFixtureRequest extends FormRequest
 
         return [
             'season_id' => ['required', 'integer', Rule::exists('seasons', 'id')->whereNull('deleted_at')],
+            'referee_id' => ['nullable', 'integer', Rule::exists('users', 'id')->where('role', 'referee')],
             'home_team_id' => ['required', 'integer', $team('home_team_id')],
             'away_team_id' => ['required', 'integer', 'different:home_team_id', $team('away_team_id')],
             'matchday' => ['required', 'integer', 'between:1,65535'],

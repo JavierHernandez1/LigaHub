@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Models\Fixture;
 use App\Models\Season;
+use App\Models\User;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 class FixtureScheduling
@@ -22,6 +24,10 @@ class FixtureScheduling
                 $date = substr($data['scheduled_at'], 0, 10);
                 if ($date < $season->starts_on->toDateString() || $date > $season->ends_on->toDateString()) {
                     throw ValidationException::withMessages(['date' => 'La fecha debe quedar dentro de la temporada.']);
+                }
+
+                if (isset($data['referee_id']) && ! User::withRole('referee')->whereKey($data['referee_id'])->exists()) {
+                    throw ValidationException::withMessages(['referee_id' => 'Selecciona una cuenta de árbitro.']);
                 }
 
                 $fixture = $fixture ? Fixture::findOrFail($fixture->id) : new Fixture;
@@ -46,5 +52,18 @@ class FixtureScheduling
 
             throw ValidationException::withMessages(['matchday' => 'Ya existe ese cruce en la jornada y temporada.']);
         }
+    }
+
+    public function recordResult(User $user, Fixture $fixture, array $score): void
+    {
+        DB::transaction(function () use ($user, $fixture, $score): void {
+            $current = Fixture::findOrFail($fixture->id);
+            Gate::forUser($user)->authorize('recordResult', $current);
+            $current->update([
+                'home_score' => $score['home_score'],
+                'away_score' => $score['away_score'],
+                'status' => 'completed',
+            ]);
+        });
     }
 }

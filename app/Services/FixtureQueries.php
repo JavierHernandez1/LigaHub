@@ -5,14 +5,16 @@ namespace App\Services;
 use App\Models\Fixture;
 use App\Models\PlayerTeam;
 use App\Models\Team;
+use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 
 class FixtureQueries
 {
-    public function paginate(array $filters): LengthAwarePaginator
+    public function paginate(array $filters, User $user): LengthAwarePaginator
     {
         return Fixture::with(['homeTeam', 'awayTeam'])
+            ->when($filters['mine'] ?? false, fn (Builder $query) => $query->assignedTo($user))
             ->when($filters['team'] ?? null, fn (Builder $query, $id) => $query->involvingTeam((int) $id))
             ->when($filters['status'] ?? null, fn (Builder $query, $status) => $query->withStatus($status))
             ->scheduledBetween($filters['from'] ?? null, $filters['until'] ?? null)
@@ -20,10 +22,14 @@ class FixtureQueries
             ->paginate(10)->appends($filters);
     }
 
-    public function squads(Fixture $fixture): array
+    public function squads(Fixture $fixture, User $user): array
     {
         $fixture->loadMissing(['homeTeam', 'awayTeam']);
         $teams = collect([$fixture->homeTeam, $fixture->awayTeam]);
+        if ($user->hasRole('coach')) {
+            $managed = Team::managedBy($user)->whereKey($teams->pluck('id')->all())->pluck('id');
+            $teams = $teams->whereIn('id', $managed);
+        }
         $squads = $teams->mapWithKeys(fn (Team $team) => [
             $team->id => PlayerTeam::forFixture($fixture, $team->id)->with('player')->orderBy('squad_number')->get(),
         ]);

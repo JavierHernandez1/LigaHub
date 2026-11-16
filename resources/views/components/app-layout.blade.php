@@ -17,6 +17,12 @@
                     <a class="lh-link" href="{{ route('dashboard') }}">Panel</a>
                     <a class="lh-link" href="{{ route('competitions.index') }}">Competiciones</a>
                     <a class="lh-link" href="{{ route('fixtures.index') }}">Partidos</a>
+                    @can('viewAny', App\Models\Team::class)
+                        <a class="lh-link" href="{{ route('teams.index') }}">Equipos</a>
+                    @endcan
+                    @if (auth()->user()->hasRole('player') && ($profile = auth()->user()->player))
+                        <a class="lh-link" href="{{ route('players.show', $profile) }}">Mi ficha</a>
+                    @endif
                     @if (auth()->user()->hasRole('admin'))
                         <a class="lh-link" href="{{ route('admin.dashboard') }}">Administración</a>
                     @endif

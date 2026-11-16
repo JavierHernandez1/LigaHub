@@ -1,6 +1,6 @@
 # LigaHub
 
-Proyecto de Javier Hernández del Pozo para DWES 2026/2027. LigaHub reúne competiciones y partidos de fútbol amateur. Esta entrega contiene autenticación con Fortify, gestión de competiciones y un flujo web de partidos con consulta del acta y de plantillas.
+Proyecto de Javier Hernández del Pozo para DWES 2026/2027. LigaHub reúne competiciones y partidos de fútbol amateur. Incluye autenticación con Fortify, gestión de competiciones y partidos, consulta del acta y gestión de plantillas por equipo asignado.
 
 ## Carpeta de entrega
 
@@ -10,7 +10,7 @@ Incluye los archivos nuevos de la raíz, los dos archivos de bloqueo y la docume
 
 ## Instalación local con Herd
 
-Usa PHP 8.3 o 8.4 con `pdo_sqlite` y los requisitos de Composer, Composer 2 y Node 24 con npm. La versión bloqueada del proyecto es Laravel 13.35.0 con Fortify 1.41.0 y Vite 8.3.5. La base de desarrollo y entrega es SQLite.
+Usa PHP 8.3 o 8.4 con `pdo_sqlite` (SQLite 3.35 o posterior para revertir las asignaciones), Composer 2 y Node 24 con npm. La versión bloqueada del proyecto es Laravel 13.35.0 con Fortify 1.41.0 y Vite 8.3.5. La base de desarrollo y entrega es SQLite.
 
 Desde la raíz, en una instalación vacía:
 
@@ -35,13 +35,16 @@ Las cuentas nuevas usan la contraseña `password` en entornos `local` y `testing
 
 | Cuenta | Uso |
 | --- | --- |
-| `admin@ligahub.test` | Entra en `/admin` y administra ambos recursos. |
+| `admin@ligahub.test` | Administra competiciones, partidos, plantillas y asignaciones de responsables y cuentas de jugador. |
 | `organizer@ligahub.test` | Crea y edita competiciones. Crea, edita y retira partidos. |
-| `coach@ligahub.test` | Consulta partidos y sus plantillas para la fecha del encuentro. |
-| `referee@ligahub.test` | Crea y edita partidos y consulta plantillas. |
+| `coach@ligahub.test` | Gestiona afiliaciones de Atlético Centro en la siembra nueva. |
+| `referee@ligahub.test` | Consulta las plantillas y registra el resultado de su partido asignado. |
 | `fan@ligahub.test` | Consulta competiciones y partidos. El registro público asigna este rol. |
+| `player@ligahub.test` | Consulta su ficha y sus afiliaciones desde **Mi ficha**. |
 
 La entrada pública está en `/`. El panel `/dashboard` enlaza a `/competitions` y `/fixtures`, que requieren sesión. `/fixtures/{fixture}/squads` aplica el permiso de consulta de plantillas. Fortify registra `/login`, `/register`, `/forgot-password`, `/reset-password/{token}` y `POST /logout`. El correo de recuperación se registra localmente con `MAIL_MAILER=log`.
+
+En una base existente, las nuevas asignaciones quedan vacías. El admin puede asignar al responsable desde Equipos, enlazar una cuenta en la ficha de jugador y asignar un árbitro desde el formulario de partido. La siembra completa de una instalación vacía ya incluye las tres relaciones de ejemplo.
 
 ## Pruebas y defensa
 
@@ -55,6 +58,7 @@ php artisan test --coverage --min=85
 PHPUnit fuerza una base SQLite en memoria y usa notificaciones simuladas en recuperación. La guía de defensa documenta los comandos de reconstrucción que se ejecutan sobre un archivo temporal separado.
 
 - [Correcciones, verificaciones y guion de defensa](docs/sprints-02-03.md)
+- [Sprint 4, permisos por recurso, scopes y servicios](docs/sprint-04.md)
 - [Modelo de datos y reglas del acta](docs/modelo-base-datos.md)
 - [Diagrama de la versión de entrega](docs/modelo-base-datos.svg)
 - [Diagrama en PNG](docs/modelo-base-datos.png)

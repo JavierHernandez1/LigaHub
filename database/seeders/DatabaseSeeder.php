@@ -9,6 +9,7 @@ use App\Models\MatchEvent;
 use App\Models\Player;
 use App\Models\Season;
 use App\Models\Team;
+use App\Models\User;
 use App\Models\Venue;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -111,8 +112,11 @@ class DatabaseSeeder extends Seeder
         });
 
         $firstFixture = $fixtures->first();
+        $firstFixture->referee()->associate(User::withRole('referee')->where('email', 'referee@ligahub.test')->firstOrFail())->save();
+        $teams[0]->coaches()->attach(User::withRole('coach')->where('email', 'coach@ligahub.test')->firstOrFail());
         $homePlayers = $teams[0]->players()->wherePivot('season_id', $season->id)->get();
         $awayPlayers = $teams[1]->players()->wherePivot('season_id', $season->id)->get();
+        $homePlayers[0]->account()->associate(User::withRole('player')->where('email', 'player@ligahub.test')->firstOrFail())->save();
 
         MatchEvent::create([
             'fixture_id' => $firstFixture->id,

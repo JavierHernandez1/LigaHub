@@ -3,13 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\FixtureFiltersRequest;
+use App\Http\Requests\RecordResultRequest;
 use App\Http\Requests\SaveFixtureRequest;
 use App\Models\Fixture;
 use App\Models\Season;
 use App\Models\Team;
+use App\Models\User;
 use App\Services\FixtureQueries;
 use App\Services\FixtureScheduling;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
@@ -22,7 +25,7 @@ class FixtureController extends Controller
         $filters = $request->validated();
 
         return view('fixtures.index', [
-            'fixtures' => $queries->paginate($filters),
+            'fixtures' => $queries->paginate($filters, $request->user()),
             'filters' => $filters,
             'teams' => Team::withTrashed()->orderBy('name')->pluck('name', 'id')->all(),
         ]);
@@ -32,14 +35,14 @@ class FixtureController extends Controller
     {
         Gate::authorize('view', $fixture);
 
-        return view('fixtures.show', ['fixture' => $fixture->load(['homeTeam', 'awayTeam', 'events.team', 'events.player'])]);
+        return view('fixtures.show', ['fixture' => $fixture->load(['homeTeam', 'awayTeam', 'referee', 'events.team', 'events.player'])]);
     }
 
-    public function squads(Fixture $fixture, FixtureQueries $queries): View
+    public function squads(Request $request, Fixture $fixture, FixtureQueries $queries): View
     {
         Gate::authorize('viewSquads', $fixture);
 
-        return view('fixtures.squads', ['fixture' => $fixture, ...$queries->squads($fixture)]);
+        return view('fixtures.squads', ['fixture' => $fixture, ...$queries->squads($fixture, $request->user())]);
     }
 
     public function create(): View
@@ -77,6 +80,13 @@ class FixtureController extends Controller
         return redirect()->route('fixtures.index')->with('success', 'Partido retirado.');
     }
 
+    public function recordResult(RecordResultRequest $request, Fixture $fixture, FixtureScheduling $scheduling): RedirectResponse
+    {
+        $scheduling->recordResult($request->user(), $fixture, $request->validated());
+
+        return redirect()->route('fixtures.show', $fixture)->with('success', 'Resultado registrado.');
+    }
+
     private function form(Fixture $fixture): View
     {
         $teamOptions = fn (?int $currentId) => Team::withTrashed()
@@ -88,6 +98,7 @@ class FixtureController extends Controller
             'homeTeams' => $teamOptions($fixture->home_team_id),
             'awayTeams' => $teamOptions($fixture->away_team_id),
             'seasons' => Season::orderByDesc('starts_on')->pluck('name', 'id')->all(),
+            'referees' => User::withRole('referee')->orderBy('name')->pluck('name', 'id')->all(),
         ]);
     }
 }

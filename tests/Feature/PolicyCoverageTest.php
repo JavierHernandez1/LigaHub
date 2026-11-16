@@ -87,14 +87,14 @@ class PolicyCoverageTest extends TestCase
         }
     }
 
-    public function test_only_admins_organizers_and_referees_can_manage_fixtures(): void
+    public function test_only_admins_and_organizers_can_manage_scheduling(): void
     {
         $fixture = Fixture::factory()->create();
 
         foreach (User::ROLES as $role) {
             $user = User::factory()->create(['role' => $role]);
 
-            $canManage = in_array($role, ['admin', 'organizer', 'referee'], true);
+            $canManage = in_array($role, ['admin', 'organizer'], true);
 
             $this->assertSame(
                 $canManage,

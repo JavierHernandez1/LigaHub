@@ -12,6 +12,13 @@ class PlayerTeam extends Pivot
 
     public $incrementing = true;
 
+    public const POSITIONS = [
+        'goalkeeper' => 'Portería',
+        'defender' => 'Defensa',
+        'midfielder' => 'Centrocampo',
+        'forward' => 'Delantera',
+    ];
+
     protected $fillable = [
         'player_id',
         'team_id',
@@ -54,6 +61,6 @@ class PlayerTeam extends Pivot
 
     public function season(): BelongsTo
     {
-        return $this->belongsTo(Season::class);
+        return $this->belongsTo(Season::class)->withTrashed();
     }
 }

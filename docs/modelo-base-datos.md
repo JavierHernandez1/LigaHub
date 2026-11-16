@@ -12,9 +12,10 @@ El esquema se ejecuta en SQLite. [Diagrama de la entrega](modelo-base-datos.svg)
 | `seasons` | Pertenece a competición y categoría. Tiene partidos y afiliaciones. Sus equipos se deducen de las afiliaciones. |
 | `venues` | Sede opcional de equipos y partidos. |
 | `teams` | Equipos con slug único, afiliaciones y partidos como local o visitante. |
-| `players` | Ficha personal, documento opcional único y relaciones con clubes y eventos. |
+| `players` | Ficha personal, documento opcional único y relaciones con clubes y eventos. `user_id` es opcional y único. |
 | `player_team` | Pivote entre jugador y equipo por temporada. ID propio, dorsal, posición, alta, baja y capitanía. |
-| `fixtures` | Temporada, local, visitante, sede opcional, jornada, fecha, estado y marcador. Tiene eventos. |
+| `team_coach` | Pivote entre equipo y cuenta responsable. La pareja equipo y usuario es única. |
+| `fixtures` | Temporada, local, visitante, sede y árbitro opcionales, jornada, fecha, estado y marcador. Tiene eventos. |
 | `match_events` | Partido, equipo, jugador opcional, tipo, minuto, añadido y notas. |
 
 ## Integridad y decisiones del Sprint 02
@@ -28,3 +29,11 @@ El esquema se ejecuta en SQLite. [Diagrama de la entrega](modelo-base-datos.svg)
 - **Edición de partido con acta.** El formulario conserva temporada, equipos y día del encuentro cuando ya hay eventos, para proteger la validez de las afiliaciones que se usaron.
 
 Las restricciones SQL se prueban con escrituras directas. Las pruebas de afiliación y acta ejecutan el guardado de Eloquent. Los pasos de reconstrucción y rollback están en [la guía de defensa](sprints-02-03.md).
+
+## Asignaciones de acceso
+
+- Un usuario puede ser responsable de varios equipos. El rol `coach` y la relación `team_coach` se comprueban conjuntamente.
+- Un partido puede tener un árbitro. La cuenta debe tener el rol `referee` al asignarla y al registrar el resultado.
+- Una ficha de jugador admite una cuenta y una cuenta puede estar vinculada a una sola ficha. La consulta propia requiere además el rol `player`.
+- Al eliminar una cuenta, SQLite limpia las asignaciones de equipo y desvincula las referencias de partidos y fichas.
+- La migración del Sprint 4 usa `ALTER TABLE` nativo de SQLite para preservar los dos `CHECK` existentes de `fixtures`.

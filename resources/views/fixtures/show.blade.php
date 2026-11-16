@@ -6,6 +6,9 @@
         Jornada {{ $fixture->matchday }} · {{ $fixture->scheduled_at->format('d/m/Y H:i') }}
         · {{ ['scheduled' => 'Programado', 'completed' => 'Finalizado', 'postponed' => 'Aplazado', 'cancelled' => 'Cancelado'][$fixture->status] ?? $fixture->status }}
     </p>
+    @if ($fixture->referee)
+        <p class="mt-2 text-zinc-300">&Aacute;rbitro {{ $fixture->referee->name }}</p>
+    @endif
     <div class="my-6 flex flex-wrap gap-3">
         @can('viewSquads', $fixture)
             <a class="lh-secondary" href="{{ route('fixtures.squads', $fixture) }}">Consultar plantillas</a>
@@ -22,6 +25,24 @@
             </form>
         @endcan
     </div>
+    @can('recordResult', $fixture)
+        <form method="POST" action="{{ route('fixtures.result', $fixture) }}" class="my-6 max-w-lg space-y-4">
+            @csrf
+            @method('PATCH')
+            <h2 class="text-xl font-semibold">Registrar resultado</h2>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <x-forms.label for="home_score" required>Goles locales</x-forms.label>
+                    <x-forms.input name="home_score" type="number" min="0" max="255" :value="$fixture->home_score" required />
+                </div>
+                <div>
+                    <x-forms.label for="away_score" required>Goles visitantes</x-forms.label>
+                    <x-forms.input name="away_score" type="number" min="0" max="255" :value="$fixture->away_score" required />
+                </div>
+            </div>
+            <button type="submit" class="lh-primary">Guardar resultado</button>
+        </form>
+    @endcan
     <h2 class="mb-3 text-xl font-semibold">Eventos del acta</h2>
     <ul class="divide-y divide-zinc-800">
         @forelse ($fixture->events->sortBy('minute') as $event)

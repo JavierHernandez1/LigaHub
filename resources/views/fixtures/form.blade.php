@@ -33,6 +33,10 @@
                     <x-forms.input name="time" type="time" :value="$fixture->scheduled_at?->format('H:i')" required />
                 </div>
                 <div>
+                    <x-forms.label for="referee_id">&Aacute;rbitro</x-forms.label>
+                    <x-forms.select name="referee_id" :options="$referees" :selected="$fixture->referee_id" placeholder="Sin asignar" />
+                </div>
+                <div>
                     <x-forms.label for="status" required>Estado</x-forms.label>
                     <x-forms.select name="status" :options="['scheduled' => 'Programado', 'completed' => 'Finalizado', 'postponed' => 'Aplazado', 'cancelled' => 'Cancelado']"
                     :selected="$fixture->status ?? 'scheduled'" required />

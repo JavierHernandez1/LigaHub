@@ -62,20 +62,28 @@ class SprintFormFlowTest extends TestCase
         $this->get(route('fixtures.squads', $fixture))->assertOk()->assertSeeText('Plantillas del encuentro')->assertSeeText('#1');
         $this->get(route('fixtures.edit', $fixture))->assertForbidden();
 
-        $this->actingAs(User::where('role', 'referee')->firstOrFail());
+        $referee = User::withRole('referee')->firstOrFail();
+        $this->actingAs($referee);
+        $this->get(route('fixtures.create'))->assertForbidden();
+        $this->get(route('fixtures.edit', $fixture))->assertForbidden();
+        $this->delete(route('fixtures.destroy', $fixture))->assertForbidden();
+        $this->actingAs(User::where('role', 'organizer')->firstOrFail());
         $this->get(route('fixtures.create'))->assertOk()->assertSee('type="date"', false);
         $this->get(route('fixtures.edit', $fixture))->assertOk()->assertSee('value="2026-09-12"', false);
-        $this->delete(route('fixtures.destroy', $fixture))->assertForbidden();
         $data = [
             ...$fixture->only('season_id', 'home_team_id', 'away_team_id', 'status'),
             'matchday' => 20, 'date' => '2026-12-01', 'time' => '19:30',
             'home_score' => 0, 'away_score' => 0,
+            'referee_id' => $referee->id,
         ];
         $this->post(route('fixtures.store'), [...$data, 'away_team_id' => $fixture->home_team_id, 'away_score' => null])
             ->assertSessionHasErrors(['away_team_id', 'away_score']);
         $this->post(route('fixtures.store'), [...$data, 'date' => '2028-12-01'])->assertSessionHasErrors('date');
+        $this->post(route('fixtures.store'), [...$data, 'referee_id' => User::withRole('fan')->value('id')])
+            ->assertSessionHasErrors('referee_id');
         $this->post(route('fixtures.store'), $data)->assertSessionHasNoErrors();
         $created = Fixture::where('matchday', 20)->firstOrFail();
+        $this->assertSame($referee->id, $created->referee_id);
         $this->put(route('fixtures.update', $created), [...$data, 'home_score' => 2])->assertSessionHasNoErrors();
         $this->assertSame(2, $created->fresh()->home_score);
         $this->post(route('fixtures.store'), $data)->assertSessionHasErrors('matchday');

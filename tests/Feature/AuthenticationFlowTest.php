@@ -21,7 +21,7 @@ class AuthenticationFlowTest extends TestCase
         ]);
         $this->seed(DemoUserSeeder::class);
         $this->seed(DemoUserSeeder::class);
-        $this->assertDatabaseCount('users', 5);
+        $this->assertDatabaseCount('users', count(User::ROLES));
         $this->assertSame('admin', $admin->fresh()->role);
         $this->assertSame($admin->password, $admin->fresh()->password);
     }

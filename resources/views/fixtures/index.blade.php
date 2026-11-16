@@ -26,6 +26,9 @@
                 <x-forms.date name="until" :value="$filters['until'] ?? null" />
             </div>
         </div>
+        @if (auth()->user()->hasRole('referee'))
+            <x-forms.checkbox name="mine" :checked="(bool) ($filters['mine'] ?? false)">Mis partidos asignados</x-forms.checkbox>
+        @endif
         <button type="submit" class="lh-primary">Filtrar</button>
         <a class="lh-secondary" href="{{ route('fixtures.index') }}">Limpiar</a>
     </form>

@@ -15,6 +15,7 @@ class FixtureFiltersRequest extends FormRequest
             'team' => ['nullable', 'integer', 'exists:teams,id'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'until' => ['nullable', 'date_format:Y-m-d', ...($this->filled('from') ? ['after_or_equal:from'] : [])],
+            'mine' => ['sometimes', 'boolean', Rule::prohibitedIf(! $this->user()?->hasRole('referee'))],
         ];
     }
 }
