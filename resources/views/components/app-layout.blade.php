@@ -8,6 +8,7 @@
     <title>{{ $title }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @fonts
+    @livewireStyles
 </head>
 <body class="flex min-h-screen flex-col bg-zinc-950 text-zinc-100">
     <a class="lh-skip" href="#contenido">Saltar al contenido</a>
@@ -60,5 +61,6 @@
             <span>Fútbol amateur</span>
         </div>
     </footer>
+    @livewireScripts
 </body>
 </html>

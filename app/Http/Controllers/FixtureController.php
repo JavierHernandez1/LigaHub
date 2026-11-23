@@ -18,21 +18,11 @@ use Illuminate\View\View;
 
 class FixtureController extends Controller
 {
-    public function index(FixtureFiltersRequest $request, FixtureQueries $queries): View
+    public function index(FixtureFiltersRequest $request): View
     {
         Gate::authorize('viewAny', Fixture::class);
 
-        $filters = $request->validated();
-
-        return view('fixtures.index', [
-            'fixtures' => $queries->paginate($filters, $request->user()),
-            'filters' => $filters,
-            'teams' => Team::withTrashed()->orderBy('name')->pluck('name', 'id')->all(),
-            'seasons' => Season::with('competition:id,name')->orderByDesc('starts_on')->orderByDesc('id')->get()
-                ->mapWithKeys(fn (Season $season) => [
-                    $season->id => $season->competition ? $season->competition->name.' · '.$season->name : $season->name,
-                ])->all(),
-        ]);
+        return view('fixtures.index', ['filters' => $request->validated()]);
     }
 
     public function show(Fixture $fixture): View

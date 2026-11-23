@@ -9,4 +9,3 @@
     @endif
     <p><a style="color:#ff9da5" href="{{ route('dashboard') }}">Abrir LigaHub</a></p>
 </x-mail-layout>
-

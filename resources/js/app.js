@@ -1,13 +1,17 @@
 import {
     ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, CircleCheck,
-    Goal, ListFilter, LogOut, MapPin, Menu, Plus, Trophy, Users, createIcons,
+    Goal, ListFilter, LogOut, MapPin, Menu, Plus, RefreshCw, Trophy, Users, createIcons,
 } from 'lucide';
 
-createIcons({
+const renderIcons = () => createIcons({
     icons: {
         ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, CircleCheck,
-        Goal, ListFilter, LogOut, MapPin, Menu, Plus, Trophy, Users,
+        Goal, ListFilter, LogOut, MapPin, Menu, Plus, RefreshCw, Trophy, Users,
     },
+});
+renderIcons();
+document.addEventListener('livewire:init', () => {
+    window.Livewire.hook('morphed', () => renderIcons());
 });
 
 const toggle = document.querySelector('[data-nav-toggle]');

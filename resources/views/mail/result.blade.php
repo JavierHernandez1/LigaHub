@@ -5,4 +5,3 @@
     <p>Este es el marcador oficial registrado en esta actualización. El acta puede contener un registro parcial de eventos.</p>
     <p><a style="color:#ff9da5" href="{{ route('fixtures.show', $data['subject_id']) }}">Consultar resultado y acta</a></p>
 </x-mail-layout>
-

@@ -10,7 +10,7 @@ Incluye los archivos nuevos de la raíz, los dos archivos de bloqueo y la docume
 
 ## Instalación local con Herd
 
-Usa PHP 8.3 o 8.4 con `pdo_sqlite` (SQLite 3.35 o posterior para revertir las asignaciones), Composer 2 y Node 24 con npm. La versión bloqueada del proyecto es Laravel 13.35.0 con Fortify 1.41.0 y Vite 8.3.5. La base de desarrollo y entrega es SQLite.
+Usa PHP 8.3 o 8.4 con `pdo_sqlite` (SQLite 3.35 o posterior para revertir las asignaciones), Composer 2 y Node 24 con npm. La versión bloqueada del proyecto es Laravel 13.40.0 con Fortify 1.41.0, Livewire 4.4.9 y Vite 8.3.5. La base de desarrollo y entrega es SQLite. Boost es una dependencia de desarrollo.
 
 Desde la raíz, en una instalación vacía:
 
@@ -22,12 +22,13 @@ Copy-Item .env.example .env
 php artisan key:generate
 New-Item -ItemType File -Path database/database.sqlite
 php artisan migrate --seed
+php artisan ligahub:prepare-demo
 npm run build
 ```
 
 Abre [LigaHub en Herd](http://ligahub.test). El sitio de Herd debe apuntar a la raíz anterior. Comprueba la versión de PHP en el terminal con `php -v` y la del sitio en Herd. En el Mac o Linux se puede usar `cp .env.example .env` y `touch database/database.sqlite` en una instalación nueva. Las dependencias se instalan a partir de los archivos de bloqueo.
 
-En una base local que ya existe, conserva `.env` y el fichero SQLite. Ejecuta `php artisan migrate` y, para preparar solo las cuentas de demostración, `php artisan db:seed --class=DemoUserSeeder`. La migración identifica el primer partido incompatible y se detiene si encuentra datos que requieren corrección. Si la cuenta antigua de administrador coincide con los datos de la cuenta demo original, el seeder corrige su rol conservando la contraseña. El seeder completo de dominio se ejecuta en una base vacía.
+En una base local que ya existe, conserva `.env` y el fichero SQLite. Ejecuta `php artisan migrate` y después `php artisan ligahub:prepare-demo`: prepara cuentas y vínculos demo sin recrear equipos o partidos y conserva las contraseñas de las cuentas existentes. La corrección del admin solo se aplica si coincide con la cuenta demo original. La preparación está restringida a local/testing. El seeder completo de dominio se ejecuta en una base vacía.
 
 ## Cuentas de demostración
 
@@ -59,6 +60,54 @@ PHPUnit fuerza una base SQLite en memoria y usa notificaciones simuladas en recu
 
 - [Correcciones, verificaciones y guion de defensa](docs/sprints-02-03.md)
 - [Sprint 4, permisos por recurso, scopes y servicios](docs/sprint-04.md)
+- [Sprint 5, cambios, verificación y límites](docs/sprint-05.md)
 - [Modelo de datos y reglas del acta](docs/modelo-base-datos.md)
 - [Diagrama de la versión de entrega](docs/modelo-base-datos.svg)
 - [Diagrama en PNG](docs/modelo-base-datos.png)
+
+## Colas y automatización del Sprint 5
+
+Herd sirve la web, pero no ejecuta el worker ni el scheduler. Desde la raíz, usa
+dos terminales aparte:
+
+```powershell
+php artisan queue:work database --queue=mail --tries=3 --timeout=30 --sleep=1
+```
+
+```powershell
+php artisan schedule:work
+```
+
+Conserva `QUEUE_CONNECTION=database` y `MAIL_MAILER=log`. Los correos de bienvenida,
+alta de partido, cambios/reasignaciones, resultado y plantilla se generan al
+realizar las acciones correspondientes. El calendario Livewire refresca los datos
+cada 30 segundos mientras está visible; no genera goles ni simula partidos.
+
+Para procesar lo pendiente y salir:
+
+```powershell
+php artisan queue:work database --queue=mail --stop-when-empty --tries=3
+php artisan schedule:list
+php artisan queue:failed
+php artisan ligahub:recover-mail
+php artisan queue:retry UUID_DEL_FALLO
+```
+
+`ligahub:recover-mail --retry-failed` revisa también entregas con intentos agotados.
+Usa una vía de reintento cada vez. El registro de entregas evita los duplicados
+ordinarios aunque se reencole una entrega ya enviada.
+
+Los mensajes se pueden leer en `storage/logs/laravel.log`. En PowerShell:
+`Get-Content storage/logs/laravel.log -Tail 100 -Wait`. En macOS/Linux:
+`tail -f storage/logs/laravel.log`. No se entregan a una bandeja real con mailer log.
+Los fallos de cola se registran en failed_jobs y el estado de cada entrega en
+mail_deliveries. No compartas los logs: pueden contener datos personales.
+
+Para SMTP real, configura en tu `.env` (nunca en Git) `MAIL_MAILER=smtp`,
+`MAIL_HOST`, `MAIL_PORT`, `MAIL_SCHEME`, `MAIL_USERNAME`, `MAIL_PASSWORD`,
+`MAIL_FROM_ADDRESS` y `MAIL_FROM_NAME` según tu proveedor; comprueba también
+`APP_URL=http://ligahub.test` en local. Después ejecuta `php artisan config:clear`
+y `php artisan queue:restart`. SMTP y entregabilidad externa no están verificados.
+
+En producción programa `php artisan schedule:run` cada minuto y mantén el worker
+con un gestor de procesos. Las cuentas demo no se preparan en producción.
