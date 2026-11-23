@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\SquadMembershipChanged;
 use App\Models\Player;
 use App\Models\PlayerTeam;
 use App\Models\Season;
@@ -28,10 +29,13 @@ class SquadManagement
 
             $player = Player::create(Arr::only($data, ['first_name', 'last_name']));
 
-            return $team->squadMemberships()->create([
+            $membership = $team->squadMemberships()->create([
                 ...Arr::except($data, ['first_name', 'last_name']),
                 'player_id' => $player->id,
             ]);
+            SquadMembershipChanged::dispatch($membership->id);
+
+            return $membership;
         });
     }
 
@@ -56,7 +60,11 @@ class SquadManagement
                 }
             }
 
-            $current->update($data);
+            $current->fill($data);
+            if ($current->isDirty()) {
+                $current->save();
+                SquadMembershipChanged::dispatch($current->id);
+            }
         });
     }
 

@@ -2,6 +2,9 @@
 
 namespace App\Services;
 
+use App\Events\FixtureChanged;
+use App\Events\FixtureScheduled;
+use App\Events\ResultRecorded;
 use App\Models\Fixture;
 use App\Models\Season;
 use App\Models\User;
@@ -41,6 +44,11 @@ class FixtureScheduling
                 }
 
                 $fixture->save();
+                if ($fixture->wasRecentlyCreated) {
+                    FixtureScheduled::dispatch($fixture->id);
+                } elseif ($fixture->wasChanged()) {
+                    FixtureChanged::dispatch($fixture->id);
+                }
 
                 return $fixture;
             });
@@ -59,11 +67,15 @@ class FixtureScheduling
         DB::transaction(function () use ($user, $fixture, $score): void {
             $current = Fixture::findOrFail($fixture->id);
             Gate::forUser($user)->authorize('recordResult', $current);
-            $current->update([
+            $current->fill([
                 'home_score' => $score['home_score'],
                 'away_score' => $score['away_score'],
                 'status' => 'completed',
             ]);
+            if ($current->isDirty()) {
+                $current->save();
+                ResultRecorded::dispatch($current->id);
+            }
         });
     }
 }
