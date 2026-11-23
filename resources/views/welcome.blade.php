@@ -6,7 +6,7 @@
         </picture>
         <div class="lh-shell lh-hero-content">
             <p class="lh-kicker">Fútbol amateur</p>
-            <h1 id="portada">Liga<span class="text-red-400">Hub</span></h1>
+            <h1 id="portada"><span>Liga</span><span class="lh-hero-word">Hub<i data-lucide="asterisk" aria-hidden="true"></i></span></h1>
             <p class="lh-hero-copy">Tu competición, jornada a jornada.</p>
             <div class="flex flex-wrap gap-3">
                 <a class="lh-primary" href="{{ route('fixtures.index') }}">Ver calendario <i data-lucide="arrow-right" aria-hidden="true"></i></a>
@@ -19,7 +19,13 @@
         </div>
     </section>
 
-    <section class="lh-shell lh-page" aria-labelledby="explorar">
+    <nav class="lh-competition-links" aria-label="Tipos de competición">
+        <a href="{{ route('competitions.index', ['type' => 'league']) }}"><i data-lucide="medal" aria-hidden="true"></i> Ligas <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        <a href="{{ route('competitions.index', ['type' => 'cup']) }}"><i data-lucide="trophy" aria-hidden="true"></i> Copas <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+        <a href="{{ route('competitions.index', ['type' => 'tournament']) }}"><i data-lucide="flag" aria-hidden="true"></i> Torneos <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+    </nav>
+
+    <section class="lh-shell lh-page lh-discover" aria-labelledby="explorar">
         <div class="lh-section-heading">
             <div>
                 <p class="lh-kicker">LigaHub</p>
@@ -28,9 +34,9 @@
         </div>
         <div class="grid gap-4 sm:grid-cols-2">
             <x-feature-tile :href="route('fixtures.index')" image="municipal-pitch.webp" title="Partidos" icon="calendar-days"
-                subtitle="Calendario y resultados" />
+                subtitle="Calendario y resultados" number="01" tone="lime" />
             <x-feature-tile :href="route('competitions.index')" image="team-huddle.webp" title="Competiciones" icon="trophy"
-                subtitle="Ligas, copas y torneos" />
+                subtitle="Ligas, copas y torneos" number="02" tone="blue" />
         </div>
     </section>
 </x-app-layout>

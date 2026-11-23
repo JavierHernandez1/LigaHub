@@ -1,12 +1,12 @@
 import {
-    ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, CircleCheck,
-    Goal, ListFilter, LogOut, MapPin, Menu, Plus, RefreshCw, Trophy, Users, createIcons,
+    ArrowLeft, ArrowRight, ArrowUpRight, Asterisk, CalendarDays, ChevronRight, CircleCheck,
+    Flag, Goal, ListFilter, LogOut, MapPin, Medal, Menu, Plus, RefreshCw, Trophy, Users, createIcons,
 } from 'lucide';
 
 const renderIcons = () => createIcons({
     icons: {
-        ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, ChevronRight, CircleCheck,
-        Goal, ListFilter, LogOut, MapPin, Menu, Plus, RefreshCw, Trophy, Users,
+        ArrowLeft, ArrowRight, ArrowUpRight, Asterisk, CalendarDays, ChevronRight, CircleCheck,
+        Flag, Goal, ListFilter, LogOut, MapPin, Medal, Menu, Plus, RefreshCw, Trophy, Users,
     },
 });
 renderIcons();
@@ -32,4 +32,18 @@ if (toggle && nav) {
             toggle.focus();
         }
     });
+}
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+if (!reducedMotion.matches && 'IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+        for (const entry of entries) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('lh-revealed');
+                observer.unobserve(entry.target);
+            }
+        }
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll('[data-reveal]').forEach((element) => revealObserver.observe(element));
 }

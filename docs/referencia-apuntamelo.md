@@ -9,4 +9,4 @@
 3. **Acta y estadísticas.** Ampliar la escritura del acta respetando la asignación del árbitro y las reglas de afiliación. Los eventos anotados sirven para estadísticas de jugadores. La clasificación debe usar el resultado oficial, no asumir que el acta ya contiene todos los goles.
 4. **Actualización durante el juego.** Después del registro y validación de eventos, decidir cómo refrescar calendario, marcador y acta. No se necesita añadir vídeo ni pagos para ese flujo.
 
-La tipografía propia de LigaHub es Barlow Condensed para titulares y Manrope para la interfaz.
+La tipografía actual de LigaHub es Unbounded para titulares y DM Sans para la interfaz.

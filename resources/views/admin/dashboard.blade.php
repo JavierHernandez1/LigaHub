@@ -4,6 +4,6 @@
         <x-feature-tile :href="route('competitions.index')" icon="trophy" image="municipal-pitch.webp"
             title="Gestionar competiciones" subtitle="Ligas, copas y torneos" />
         <x-feature-tile :href="route('fixtures.index')" icon="calendar-days" image="match-night-small.webp"
-            title="Gestionar partidos" subtitle="Calendario y actas" />
+            title="Gestionar partidos" subtitle="Calendario y actas" tone="blue" />
     </div>
 </x-app-layout>

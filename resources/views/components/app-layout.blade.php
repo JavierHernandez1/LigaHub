@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#101013">
+    <meta name="theme-color" content="#131715">
     <title>{{ $title }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @fonts
@@ -16,7 +16,7 @@
         <div class="lh-shell lh-header-inner">
             <a class="lh-brand" href="{{ route('home') }}" aria-label="LigaHub, inicio">
                 <span class="lh-brand-icon"><i data-lucide="goal" aria-hidden="true"></i></span>
-                <span>Liga<span class="text-red-400">Hub</span></span>
+                <span>Liga<span class="lh-accent">Hub</span></span>
             </a>
             <button class="lh-icon-button lh-nav-toggle" type="button" aria-label="Menú principal" aria-expanded="false"
                 aria-controls="principal" data-nav-toggle hidden>
