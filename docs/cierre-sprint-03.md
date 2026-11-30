@@ -187,19 +187,24 @@ pruebas, cachés ni mensajes de correo locales.
 | 9 | Revisar integridad y límites del dominio | COMPLETADO | DatabaseModelTest, relaciones con withTrashed y sección de seguimiento. Transferencias y actas completas no se declaran resueltas. |
 | 10 | Verificación completa | COMPLETADO | 104/725, cobertura 93,0 %, build, Pint, rutas y reconstrucción temporal aprobados. |
 | 11 | Guía para la defensa | COMPLETADO | Sección Defensa en PhpStorm y navegador, con cuentas demo, archivos, misma URL y comandos. |
-| 12 | Commit específico y publicación | PENDIENTE EN ESTA CAPTURA PREVIA | Procedimiento y mensaje abajo; se contrasta el hash local con el remoto tras publicar y se comunica el resultado. |
+| 12 | Commit específico y publicación | COMPLETADO | Commit correctivo 75e5308 publicado en origin/main; hash completo local y remoto contrastado con git ls-remote. |
 | 13 | Informe y evidencias finales | COMPLETADO | Este documento, README y resumen final con resultado Git. |
 
-La fila 12 describe el paso posterior a guardar este informe: no anticipa una
-publicación que aún no se ha realizado. El hash del propio commit y su resultado
-remoto se entregan en la respuesta final, sin otro commit documental circular.
+El registro de publicación se añade después de comprobar el primer push, en un
+segundo commit exclusivamente documental. El hash del cierre documental y su
+verificación remota se comunican en la respuesta final.
 
 ## Publicación
 
 Mensaje exigido: `fix: aplicar correcciones del profesor y cerrar Sprint 3`.
 Rama main, remoto origin. Solo se añade lo relacionado con este cierre.
-El push será ordinario, sin force, después de verificar la suite. La respuesta
-final incluirá el hash y el resultado contrastado con git ls-remote.
+
+**Publicación verificada el 30/11/2026:** el commit correctivo
+`75e530806a6c265abcb2cb6e1f9fd694499e4d9f` se publicó mediante push ordinario,
+sin force, en `https://github.com/JavierHernandez1/LigaHub`, rama main.
+`git rev-parse HEAD` y `git ls-remote origin refs/heads/main` devolvieron ese
+mismo hash después del primer push. También quedaron publicados los nueve
+commits antecedentes que estaban pendientes, sin reescribirlos.
 
 ```bash
 git status --short --branch
