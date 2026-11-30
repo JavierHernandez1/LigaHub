@@ -67,6 +67,7 @@ reproducir solo la corrección: `php artisan test tests/Feature/SprintThree`.
 Pest 4.7.8 fija PHPUnit en 12.5.33; se mantiene PHP 8.3 y Laravel 13.40.0.
 
 - [Cierre docente del Sprint 3: evidencias, pendientes y defensa](docs/cierre-sprint-03.md)
+- [Cierre docente del Sprint 4: comandos, consultas y defensa](docs/cierre-sprint-04.md)
 - [Correcciones, verificaciones y guion de defensa](docs/sprints-02-03.md)
 - [Sprint 4, permisos por recurso, scopes y servicios](docs/sprint-04.md)
 - [Sprint 5, cambios, verificación y límites](docs/sprint-05.md)
@@ -88,6 +89,68 @@ no Spatie Permission. En la defensa usa el mismo
 `/fixtures/{fixture}/squads`: el árbitro asignado obtiene 200 y fan obtiene 403,
 también escribiendo la URL directamente. La llamada de servidor está en
 `FixtureController::squads`, mediante `Gate::authorize('viewSquads', $fixture)`.
+
+## Sprint 4: comandos y consultas complejas
+
+Se mantienen las cinco policies `CompetitionPolicy`, `FixturePolicy`, `TeamPolicy`,
+`PlayerPolicy` y `PlayerTeamPolicy`. El árbitro solo registra resultados de sus
+partidos; el entrenador solo gestiona plantillas de equipos asignados; el jugador
+consulta su propia ficha. Admin y organizer comparten el ámbito de competiciones
+documentado arriba. No hay tres policies pendientes ni permisos globales de entrenador.
+
+Los cuatro comandos de negocio nuevos se añaden a prepare-demo y recover-mail:
+
+| Firma | Finalidad y ejemplo |
+| --- | --- |
+| `ligahub:review-matchday {season} {matchday}` | Revisa que la jornada solo tenga finalizados con ambos marcadores o cancelados. `php artisan ligahub:review-matchday 1 1`. Solo lectura: no existe entidad de cierre de jornada. |
+| `ligahub:discipline-summary {season}` | Tarjetas de actas de partidos finalizados, incluidos jugadores históricos y tarjetas sin identificar. `php artisan ligahub:discipline-summary 1`. No crea sanciones. |
+| `ligahub:activity-summary {season}` | Equipos participantes, afiliaciones, partidos por estado y árbitros distintos. `php artisan ligahub:activity-summary 1`. Solo lectura. |
+| `ligahub:complete-season {season}` | Cambia a completed una temporada activa vencida, con partidos y sin pendientes o marcadores incompletos. `php artisan ligahub:complete-season ID_TEMPORAL`. Conserva histórico y no modifica nada al repetirla. **Prueba este comando solo en una base desechable.** |
+
+season y matchday son enteros positivos; la jornada admite hasta 65535. Los IDs
+de ejemplo dependen de la instalación. Una temporada identifica también su
+competición. Los cuatro rechazan temporadas o competiciones retiradas. No tienen
+opciones propias; aceptan las opciones estándar `--help` y `--no-interaction`.
+Salida 0 significa éxito y 1 rechazo de validación o negocio. La sintaxis incompleta
+se rechaza por Artisan antes del handle. Consulta `php artisan list ligahub` y
+`php artisan help ligahub:review-matchday`.
+
+Desde **Competiciones > temporada > Operaciones**, admin y organizer pueden lanzar
+**Generar resumen** y **Revisar jornada**. Usan POST con CSRF bajo
+`/competitions/{competition}/seasons/{season}/operations/activity` y
+`/competitions/{competition}/seasons/{season}/operations/review-matchday`.
+`SeasonOperationRequest` autoriza y valida antes de `Artisan::call` en
+`SeasonOperationController`. El binding exige que la temporada sea de la competición
+de la URL. Un fallo devuelve 422 sin anunciar éxito ni exponer excepciones internas.
+No hay un ejecutor de comandos arbitrarios ni finalización de temporada desde la web.
+
+Los cuatro scopes complejos acreditados son:
+
+| Consulta | Complejidad y uso real |
+| --- | --- |
+| `Competition::activeOn` | whereHas de temporadas, estado y dos límites de fecha inclusivos. Filtro de competiciones; no duplica padres con dos temporadas vigentes. |
+| `PlayerTeam::forFixture` | Cruza participantes, temporada y vigencia de alta/baja. Consulta de plantillas y validación del acta. Ahora rechaza un equipo ajeno al partido desde el propio scope. |
+| `Team::withSeasonActivity` | Participación por tres relaciones OR agrupadas y cinco withCount aislados por temporada. Resumen de actividad; incluye local, visitante y afiliaciones sin multiplicarlas. |
+| `Player::withSeasonDiscipline` | Afiliación histórica por temporada y dos withCount sobre eventos cuyo partido pertenece a esa temporada y está finalizado. Informe disciplinario. |
+
+Los demás scopes útiles se conservan; no se consideran complejos solo por existir.
+Las pruebas nuevas están en `tests/Feature/SprintFour`, con Pest y SQLite en memoria:
+
+```powershell
+php artisan test tests/Feature/SprintFour
+php artisan test tests/Feature/SprintThree
+php artisan test --filter=SprintFourAuthorizationTest
+php artisan test
+```
+
+El cierre del Sprint 3 sigue vigente. El Sprint 4 incorpora cuatro operaciones de
+negocio y dos invocaciones web, no todos los objetivos finales: aún se deben revisar
+los siete comandos y tres invocaciones definitivos, API, CRUDs restantes, PDFs,
+estadísticas y transferencias completas. El registro de LigaHub en el Excel del
+inventario docente sigue **pendiente de comprobación manual por el alumno**.
+No se amplía aquí el Sprint 5 ya existente ni se afirma completo el proyecto.
+La verificación del cierre del 30/11/2026 pasa con 178 pruebas, 1.061 aserciones
+y 94,2 % de cobertura de líneas; build y reconstrucción temporal también pasan.
 
 ## Colas y automatización del Sprint 5
 

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\PlayerFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -60,5 +61,18 @@ class Player extends Model
     public function events(): HasMany
     {
         return $this->hasMany(MatchEvent::class);
+    }
+
+    public function scopeWithSeasonDiscipline(Builder $query, int $seasonId): Builder
+    {
+        $cards = fn (Builder $events, string $type) => $events->where('type', $type)
+            ->whereHas('fixture', fn (Builder $matches) => $matches
+                ->where('season_id', $seasonId)->withStatus('completed'));
+
+        return $query->whereHas('squadMemberships', fn (Builder $memberships) => $memberships->where('season_id', $seasonId))
+            ->withCount([
+                'events as yellow_cards' => fn (Builder $events) => $cards($events, 'yellow_card'),
+                'events as red_cards' => fn (Builder $events) => $cards($events, 'red_card'),
+            ]);
     }
 }

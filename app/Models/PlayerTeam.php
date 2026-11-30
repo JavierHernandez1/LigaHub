@@ -44,6 +44,7 @@ class PlayerTeam extends Pivot
         $date = $fixture->scheduled_at->toDateString();
 
         return $query->where('season_id', $fixture->season_id)
+            ->whereIn('team_id', [$fixture->home_team_id, $fixture->away_team_id])
             ->where('team_id', $teamId)
             ->whereDate('joined_on', '<=', $date)
             ->where(fn (Builder $query) => $query->whereNull('left_on')->orWhereDate('left_on', '>=', $date));

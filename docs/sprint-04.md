@@ -1,5 +1,11 @@
 # Sprint 4 · Autorización, scopes y servicios
 
+> Este documento describe la implementación inicial. La revisión docente del
+> 23/11/2026 se cierra con [cierre-sprint-04.md](cierre-sprint-04.md): cuatro
+> comandos de negocio, dos invocaciones web y cuatro scopes complejos acreditados.
+> Los filtros directos enumerados aquí se conservan, pero no se contabilizan como
+> complejos únicamente por combinar condiciones.
+
 Este sprint desarrolla la autorización por asignación descrita en la propuesta de LigaHub. Aplica cinco policies en rutas web, usa diez scopes en consultas de la aplicación e introduce tres servicios. Los cinco perfiles deportivos son `admin`, `organizer`, `referee`, `coach` y `player`. Se mantiene `fan` para el alta pública sin privilegios.
 
 ## Permisos
@@ -36,7 +42,7 @@ El resultado oficial sigue siendo independiente del acta. Este sprint ofrece la 
 | `Team::managedBy` | Equipos asociados a una cuenta que tiene rol de responsable | Listados, policies y consulta de plantillas |
 | `User::withRole` | Cuentas aptas para una asignación por rol | Formularios de árbitro, responsable y jugador |
 
-Los ejemplos con más lógica son `Competition::activeOn`, `Fixture::involvingTeam`, `Fixture::scheduledBetween`, `PlayerTeam::forFixture` y `Team::managedBy`. Los scopes modifican la consulta Eloquent. `paginate()`, `get()` o `exists()` ejecutan la consulta contra la base.
+Las consultas relacionales iniciales son `Competition::activeOn`, `PlayerTeam::forFixture` y `Team::managedBy`. `involvingTeam` y `scheduledBetween` siguen siendo filtros útiles, pero no acreditan por sí solos la complejidad exigida. El cierre añade agregaciones de actividad y disciplina y pruebas discriminantes. Los scopes modifican la consulta Eloquent. `paginate()`, `get()` o `exists()` ejecutan la consulta contra la base.
 
 ## Servicios de aplicación
 

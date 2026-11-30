@@ -34,9 +34,16 @@
                             <time datetime="{{ $season->ends_on->toDateString() }}">{{ $season->ends_on->format('d/m/Y') }}</time>
                         </p>
                     </div>
-                    <a class="lh-secondary" href="{{ route('fixtures.index', ['season' => $season->id]) }}">
-                        <i data-lucide="calendar-days" aria-hidden="true"></i> Ver calendario
-                    </a>
+                    <div class="flex flex-wrap gap-2">
+                        @can('update', $competition)
+                            <a class="lh-secondary" href="{{ route('competitions.seasons.operations.show', [$competition, $season]) }}">
+                                <i data-lucide="list-filter" aria-hidden="true"></i> Operaciones
+                            </a>
+                        @endcan
+                        <a class="lh-secondary" href="{{ route('fixtures.index', ['season' => $season->id]) }}">
+                            <i data-lucide="calendar-days" aria-hidden="true"></i> Ver calendario
+                        </a>
+                    </div>
                 </li>
             @empty
                 <li class="text-zinc-300">Todavía no hay temporadas registradas.</li>

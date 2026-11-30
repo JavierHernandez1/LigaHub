@@ -4,6 +4,7 @@ use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FixtureController;
 use App\Http\Controllers\PlayerController;
+use App\Http\Controllers\SeasonOperationController;
 use App\Http\Controllers\SquadMembershipController;
 use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
 
     Route::resource('competitions', CompetitionController::class);
+    Route::scopeBindings()->prefix('competitions/{competition}/seasons/{season}/operations')
+        ->name('competitions.seasons.operations.')->controller(SeasonOperationController::class)->group(function (): void {
+            Route::get('/', 'show')->name('show');
+            Route::post('/activity', 'activity')->name('activity');
+            Route::post('/review-matchday', 'review')->name('review');
+        });
     Route::get('fixtures/{fixture}/squads', [FixtureController::class, 'squads'])->name('fixtures.squads');
     Route::patch('fixtures/{fixture}/result', [FixtureController::class, 'recordResult'])->name('fixtures.result');
     Route::resource('fixtures', FixtureController::class);
