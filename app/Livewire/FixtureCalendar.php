@@ -40,9 +40,10 @@ class FixtureCalendar extends Component
     public function mount(array $initialFilters = []): void
     {
         foreach (['season', 'team', 'status', 'from', 'until'] as $name) {
-            $this->{$name} = (string) ($initialFilters[$name] ?? '');
+            $value = old($name, $initialFilters[$name] ?? '');
+            $this->{$name} = is_scalar($value) ? (string) $value : '';
         }
-        $this->mine = (bool) ($initialFilters['mine'] ?? false);
+        $this->mine = (bool) old('mine', $initialFilters['mine'] ?? false);
     }
 
     public function updated(string $name): void
@@ -69,7 +70,7 @@ class FixtureCalendar extends Component
         $user = auth()->user();
         $data = array_filter($this->only(['season', 'team', 'status', 'from', 'until', 'mine']),
             fn ($value) => $value !== '' && $value !== false);
-        $validator = Validator::make($data, FixtureFiltersRequest::rulesFor($user, $this->from !== ''));
+        $validator = Validator::make($data, FixtureFiltersRequest::rulesFor($user, $this->from !== ''), FixtureFiltersRequest::filterMessages());
         $this->setErrorBag($validator->errors());
         $fixtures = $validator->fails()
             ? new LengthAwarePaginator([], 0, 10, 1, ['path' => route('fixtures.index')])

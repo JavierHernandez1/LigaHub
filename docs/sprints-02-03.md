@@ -1,5 +1,11 @@
 # Correcciones de los Sprints 02 y 3
 
+> Registro histórico de verificaciones anteriores. La guía vigente para la
+> evaluación del 16/11/2026 y el cierre del 30/11/2026 está en
+> [cierre-sprint-03.md](cierre-sprint-03.md). Las cantidades, permisos y la
+> duplicación descritos abajo corresponden al estado de aquella revisión,
+> no sustituyen al estado actual.
+
 ## Punto de partida
 
 La raíz `C:\Users\javi\Herd\LigaHub` estaba en `d2400c5` y pasaba 44 pruebas con 160 aserciones. Ya existían el modelo, Fortify, el CRUD de competiciones y dos policies. En la raíz faltaban ambos `CHECK` y sus pruebas negativas. La carpeta interna sí conserva `Blueprint::check` en las líneas 101-102 de la migración antigua. La observación aparece en las páginas impresas 12 y 13 de la evaluación del 30/10/2026. La copia exacta que ejecutó el profesor queda sin identificar.

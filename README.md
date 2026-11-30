@@ -4,7 +4,9 @@ Proyecto de Javier Hernández del Pozo para DWES 2026/2027. LigaHub reúne compe
 
 ## Carpeta de entrega
 
-Abre **`C:\Users\javi\Herd\LigaHub`** en PhpStorm o Herd. En esa raíz están `artisan`, `composer.lock`, `package-lock.json` y la migración `2026_11_14_000001_enforce_fixture_integrity.php`. La subcarpeta `LigaHub/` conserva una versión anterior del Sprint 02. Al preparar la entrega, comprime los archivos de la raíz actual y omite esa subcarpeta. La regla `export-ignore` también la excluye de los futuros archivos generados con `git archive`. Esos archivos de Git solo incluyen cambios que ya estén en el commit exportado.
+Abre **`C:\Users\javi\Herd\LigaHub`** en PhpStorm o Herd. Esta es la única raíz activa: contiene `artisan`, `composer.lock`, `package-lock.json` y la migración `2026_11_14_000001_enforce_fixture_integrity.php`. La copia antigua `LigaHub/LigaHub/` se retiró el 30/11/2026 después de comparar sus 82 archivos versionados con la raíz y comprobar que ninguno existía únicamente dentro. La carpeta completa, incluidos sus datos locales, se conserva fuera del repositorio en `C:\Users\javi\Documents\LigaHub-archivo-2026-11-30`.
+
+No introduzcas una segunda aplicación dentro de esta raíz. La regla `/LigaHub/` de .gitignore previene su incorporación accidental, y export-ignore la excluye de archivos futuros. Para una entrega reproducible usa `git archive --format=zip --prefix=LigaHub/ HEAD -o ../LigaHub-Sprint3.zip`: exporta solo la versión confirmada en Git, con una única carpeta raíz. No copies el archivo generado dentro del proyecto.
 
 Incluye los archivos nuevos de la raíz, los dos archivos de bloqueo y la documentación. Usa `.env.example` para preparar la configuración del destinatario. Omite `.env`, la base SQLite personal, `vendor/`, `node_modules/` y los directorios de compilados y caché.
 
@@ -58,12 +60,34 @@ php artisan test --coverage --min=85
 
 PHPUnit fuerza una base SQLite en memoria y usa notificaciones simuladas en recuperación. La guía de defensa documenta los comandos de reconstrucción que se ejecutan sobre un archivo temporal separado.
 
+Las correcciones docentes del Sprint 3 tienen pruebas HTTP escritas en Pest 4,
+en `tests/Feature/SprintThree`. Conviven con las clases PHPUnit anteriores, sin
+eliminarlas ni convertirlas. `php artisan test` ejecuta ambos estilos; para
+reproducir solo la corrección: `php artisan test tests/Feature/SprintThree`.
+Pest 4.7.8 fija PHPUnit en 12.5.33; se mantiene PHP 8.3 y Laravel 13.40.0.
+
+- [Cierre docente del Sprint 3: evidencias, pendientes y defensa](docs/cierre-sprint-03.md)
 - [Correcciones, verificaciones y guion de defensa](docs/sprints-02-03.md)
 - [Sprint 4, permisos por recurso, scopes y servicios](docs/sprint-04.md)
 - [Sprint 5, cambios, verificación y límites](docs/sprint-05.md)
 - [Modelo de datos y reglas del acta](docs/modelo-base-datos.md)
 - [Diagrama de la versión de entrega](docs/modelo-base-datos.svg)
 - [Diagrama en PNG](docs/modelo-base-datos.png)
+
+## Alcance organizativo y autorización
+
+La aplicación implementada tiene un único ámbito organizativo compartido.
+Los perfiles `organizer` gestionan las competiciones de ese ámbito; `admin`
+también puede retirarlas. `Competition.organizer` es un texto descriptivo, no
+una cuenta propietaria. No existe aislamiento entre organizaciones independientes.
+Antes de ofrecerlo habría que definir y aplicar propiedad/asignación con sus
+pruebas; este cierre no inventa esa relación ni cambia las reglas actuales.
+
+Los seis roles actuales son propios (campo `users.role` y método `hasRole`),
+no Spatie Permission. En la defensa usa el mismo
+`/fixtures/{fixture}/squads`: el árbitro asignado obtiene 200 y fan obtiene 403,
+también escribiendo la URL directamente. La llamada de servidor está en
+`FixtureController::squads`, mediante `Gate::authorize('viewSquads', $fixture)`.
 
 ## Colas y automatización del Sprint 5
 
