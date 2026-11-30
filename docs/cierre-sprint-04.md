@@ -296,8 +296,8 @@ desactivado validaciones, reducido restricciones ni eliminado pruebas existentes
 | README actualizado | COMPLETADO | Firmas, argumentos, rutas, permisos, consultas, instalación y límites. |
 | Guía de defensa | COMPLETADO | Cinco demostraciones y comandos reproducibles descritos arriba. |
 | Inventario docente | PENDIENTE | Comprobación administrativa del alumno; no se ha accedido al Excel ni se inventa el alta. |
-| Commit específico | PENDIENTE DE PUBLICACIÓN | Se registra después de verificar la suite final. |
-| Push | PENDIENTE DE PUBLICACIÓN | Se contrasta con ls-remote; no se anticipa el resultado. |
+| Commit específico | COMPLETADO | 1523d3c, con el mensaje exacto solicitado; 22 archivos relacionados con el cierre. |
+| Push | COMPLETADO | Primer push ordinario a origin/main comprobado con igualdad de hash local/remoto. |
 
 ## Límites y pendientes
 
@@ -315,7 +315,15 @@ desactivado validaciones, reducido restricciones ni eliminado pruebas existentes
 
 ## Publicación
 
-Se exige el mensaje `fix: aplicar correcciones del profesor y cerrar Sprint 4`,
-en main, remoto https://github.com/JavierHernandez1/LigaHub. Se revisan solo los
-archivos de este cierre y se utiliza push ordinario, sin force. El resultado y
-el hash se registrarán después de ejecutar la publicación y verificar ls-remote.
+Commit correctivo publicado el 30/11/2026:
+`1523d3c5f87bd2260cd4b9c429114d20afeb35ad`, mensaje
+`fix: aplicar correcciones del profesor y cerrar Sprint 4`.
+Rama main, remoto https://github.com/JavierHernandez1/LigaHub. El push ordinario,
+sin force, avanzó origin/main de 72383ec a 1523d3c. git rev-parse HEAD y
+git ls-remote origin refs/heads/main devolvieron el mismo hash completo después
+de publicar. Solo se incluyeron los 22 archivos relacionados; no hay bajas.
+El árbol versionado quedó sin modificaciones y output/ continuó sin versionar.
+
+Este registro se añade en un segundo commit exclusivamente documental, después
+de verificar el primer push. El hash documental final y su comprobación remota
+se comunican en el resumen de entrega; no se modifica el código ya validado.
