@@ -12,7 +12,7 @@ Incluye los archivos nuevos de la raíz, los dos archivos de bloqueo y la docume
 
 ## Instalación local con Herd
 
-Usa PHP 8.3 o 8.4 con `pdo_sqlite` (SQLite 3.35 o posterior para revertir las asignaciones), Composer 2 y Node 24 con npm. La versión bloqueada del proyecto es Laravel 13.40.0 con Fortify 1.41.0, Livewire 4.4.9 y Vite 8.3.5. La base de desarrollo y entrega es SQLite. Boost es una dependencia de desarrollo.
+Usa PHP 8.3 o 8.4 con `pdo_sqlite` (SQLite 3.35 o posterior para revertir las asignaciones), Composer 2 y Node 24 con npm. La versión bloqueada del proyecto es Laravel 13.46.0 con Fortify 1.41.0, Livewire 4.4.9, Dompdf Laravel 3.1.2 y Vite 8.3.5. El avance de Laravel dentro de la versión 13 corrige avisos de seguridad publicados después del cierre anterior; no cambia Fortify ni Livewire. La base de desarrollo y entrega es SQLite. Boost es una dependencia de desarrollo.
 
 Desde la raíz, en una instalación vacía:
 
@@ -64,13 +64,14 @@ Las correcciones docentes del Sprint 3 tienen pruebas HTTP escritas en Pest 4,
 en `tests/Feature/SprintThree`. Conviven con las clases PHPUnit anteriores, sin
 eliminarlas ni convertirlas. `php artisan test` ejecuta ambos estilos; para
 reproducir solo la corrección: `php artisan test tests/Feature/SprintThree`.
-Pest 4.7.8 fija PHPUnit en 12.5.33; se mantiene PHP 8.3 y Laravel 13.40.0.
+Pest 4.7.8 fija PHPUnit en 12.5.33; se mantiene PHP 8.3. El cierre histórico del Sprint 3 conservó Laravel 13.40.0; la preparación del Sprint 6 actualiza a 13.46.0 por seguridad.
 
 - [Cierre docente del Sprint 3: evidencias, pendientes y defensa](docs/cierre-sprint-03.md)
 - [Cierre docente del Sprint 4: comandos, consultas y defensa](docs/cierre-sprint-04.md)
 - [Correcciones, verificaciones y guion de defensa](docs/sprints-02-03.md)
 - [Sprint 4, permisos por recurso, scopes y servicios](docs/sprint-04.md)
 - [Sprint 5, cambios, verificación y límites](docs/sprint-05.md)
+- [Sprint 6, Livewire, PDFs y guía de defensa](docs/sprint-06.md)
 - [Modelo de datos y reglas del acta](docs/modelo-base-datos.md)
 - [Diagrama de la versión de entrega](docs/modelo-base-datos.svg)
 - [Diagrama en PNG](docs/modelo-base-datos.png)
@@ -151,6 +152,56 @@ inventario docente sigue **pendiente de comprobación manual por el alumno**.
 No se amplía aquí el Sprint 5 ya existente ni se afirma completo el proyecto.
 La verificación del cierre del 30/11/2026 pasa con 178 pruebas, 1.061 aserciones
 y 94,2 % de cobertura de líneas; build y reconstrucción temporal también pasan.
+
+## Sprint 6: Livewire e informes, primera fase
+
+En Herd abre `/manage/competitions`, `/manage/teams`, `/manage/players` o `/reports`.
+Competiciones y Equipos mantienen sus rutas antiguas y añaden el enlace
+**Gestión en directo**; Jugadores aparece para admin y **Informes** para las
+cuentas autenticadas. No se sustituye el calendario existente.
+
+| Componente | Uso y acceso |
+| --- | --- |
+| FixtureCalendar | Calendario existente, filtros URL, asignación de árbitro y polling visible de 30 segundos. |
+| CompetitionManager | CRUD completo, búsqueda, tipo y temporada activa. Admin/organizer crean y editan; solo admin retira. Los demás consultan. |
+| TeamManager | CRUD completo administrativo solo admin. Organizer consulta; coach solo consulta sus equipos y conserva la gestión de afiliaciones por sus rutas anteriores. |
+| PlayerManager | CRUD completo de fichas solo admin. Mantiene cuentas y afiliaciones por temporada, sin convertir Player en User. El jugador conserva su ficha propia anterior. |
+| ReportCenter | Filtros dependientes, validación, vista previa paginada de calendario y descarga privada. |
+
+Los tres CRUD usan paginación, carga, errores, confirmación de retirada y
+SoftDeletes. Cada escritura vuelve a autorizar el recurso, incluso si se
+manipulan IDs o se revocan permisos. Las reglas se comparten con FormRequest.
+CompetitionManagement concentra la escritura de competiciones de HTTP y Livewire.
+Los slugs y documentos únicos siguen reservados aunque el registro esté retirado.
+
+| PDF | Ruta de descarga y permiso |
+| --- | --- |
+| Calendario | GET `/reports/calendar?competition=ID&season=ID`. Todos los roles autenticados; mismos datos consultables del calendario. Admite team, matchday, from, until y status. |
+| Plantilla | GET `/reports/squad?competition=ID&season=ID&team=ID`. Admin/organizer o coach del equipo. No concede acceso nuevo a árbitros, fans o jugadores. |
+| General de temporada | GET `/reports/season?competition=ID&season=ID`. Admin/organizer mediante CompetitionPolicy. Resumen, actividad, resultados, goles oficiales y disciplina en varias secciones. |
+
+Los parámetros de filtros son enteros o fechas AAAA-MM-DD validados. Se comprueba
+que temporada y equipo pertenecen al ámbito solicitado. Los informes privados no
+se almacenan en public. Dompdf tiene recursos remotos, PHP y JavaScript desactivados,
+vistas fijas y un chroot local. Máximo 500 filas por colección exportada; el informe
+general incluye hasta 20 jugadores con tarjetas y los totales completos. No calcula
+clasificación por puntos ni sanciones automáticas. Descargas sin eventos ni correos.
+
+```powershell
+php artisan test tests/Feature/SprintSix
+php artisan test
+$env:XDEBUG_MODE = 'coverage'
+php artisan test --coverage --min=85
+npm run build
+```
+
+Consulta la guía del Sprint 6 para la demostración segura en una base desechable,
+pruebas por bloque, límites y resultados finales. Esta fase llega a cinco clases
+Livewire, tres CRUD y tres PDFs, uno complejo. Los objetivos globales de siete
+componentes, cinco CRUD y cinco PDFs siguen pendientes. No se avanza al Sprint 7.
+Verificación final del 10/12/2026: **254 pruebas, 1.364 aserciones y 95,2 % de
+cobertura**. Se comprobaron los tres CRUD en una base temporal, seis roles,
+descargas y PDFs renderizados, pantallas móviles/escritorio y acceso en Herd.
 
 ## Colas y automatización del Sprint 5
 
