@@ -32,6 +32,12 @@ CRUD completos y tres PDFs, uno complejo. No equivale al proyecto global termina
   actividad, goles oficiales, resultados y disciplina, sin inventar puntos.
 - Verificación visual, seguridad adicional y suite final: COMPLETADAS.
   254 pruebas, 1.364 aserciones y 95,2 % de cobertura de líneas en app.
+- Reapertura del cierre: una repetición de composer audit encontró tres avisos
+  adicionales en league/commonmark 2.10.3 que no figuraban en el primer resultado.
+  Se actualizó únicamente ese paquete a 2.10.11 tras comprobar el dry-run y el
+  aviso del mantenedor. Requisitos de plataforma y auditoría vuelven a pasar.
+  La suite completa se repitió con esta dependencia corregida: 254 pruebas,
+  1.364 aserciones y 95,2 % de cobertura, en 529,96 segundos.
 
 ## Seguridad y conservación
 
@@ -152,7 +158,10 @@ barryvdh/laravel-dompdf 3.1.2 usa dompdf/dompdf 3.1.6. Su metadata declara PHP
 en dry-run y se instaló sin ignore-platform-reqs ni actualización general.
 La corrección separada de seguridad pasó Laravel a 13.46.0 y actualizó Guzzle,
 Carbon, CBOR, PKI y WebAuthn con las dependencias necesarias. Fortify 1.41.0 y
-Livewire 4.4.9 no cambian. composer audit y check-platform-reqs pasan.
+Livewire 4.4.9 no cambian. La repetición de la auditoría antes del cierre encontró
+tres avisos adicionales en league/commonmark 2.10.3. Se corrigieron con un update
+dirigido a 2.10.11: cero altas/bajas y un solo paquete actualizado, sin modificar
+composer.json. No se suprimieron avisos. composer audit y check-platform-reqs pasan.
 
 PdfReports desactiva recursos remotos, PHP y JavaScript; fija chroot en public y
 usa fuente local DejaVu Sans. No hay un archivo de logo de LigaHub en el proyecto:
@@ -203,6 +212,9 @@ correspondientes. Las consultas y las descargas no envían notificaciones.
   178 anteriores más 76 casos nuevos (303 aserciones nuevas).
 - Cobertura de líneas en app: 95,2 % con Xdebug, superando el 85 % sin exclusiones.
   Comando: php artisan test --coverage --min=85 --compact --do-not-cache-result.
+- Repetición posterior a CommonMark 2.10.11: mismo resultado de 254 pruebas,
+  1.364 aserciones y 95,2 % de cobertura. composer audit vuelve a devolver cero
+  avisos y composer check-platform-reqs pasa con PHP 8.3.26.
 - La instancia de servidor de QA se detuvo al terminar. Herd real se conservó.
 
 Las capturas y PDFs de prueba están en %TEMP%/ligahub-sprint6-qa, fuera de Git.
@@ -318,8 +330,8 @@ migraciones ni se reemplazan Fortify, el calendario o los roles propios.
 | Responsive y PDFs visuales | COMPLETADO | Tres tamaños de pantalla y diez páginas de QA inspeccionadas. |
 | Documentación | COMPLETADO | README, arquitectura, archivos, decisiones, pruebas y límites actualizados. |
 | Guía de defensa | COMPLETADO | Nueve demostraciones con código, permisos y una base desechable. |
-| Commits progresivos | COMPLETADO | Siete bloques funcionales y un cierre documental, sin reescribir el historial. |
-| Push | COMPLETADO | Bloques de código contrastados con origin/main; la referencia final del cierre documental se comunica con la verificación final. |
+| Commits progresivos | COMPLETADO | Siete bloques funcionales, un cierre documental y una corrección final de dependencia, sin reescribir el historial. |
+| Push | COMPLETADO | Bloques contrastados con origin/main; la referencia final, incluida la corrección de dependencia, se comunica con la verificación final. |
 | Siete componentes/cinco CRUD/cinco PDFs globales | PENDIENTE, FUERA DE FASE | No se declaran completos ni se avanza al Sprint 7. |
 | Actas completas, sanciones, clasificación oficial, fichajes dentro de temporada | PENDIENTE, FUERA DE FASE | No se inventan reglas ni se presenta el dominio global como terminado. |
 | Inventario docente | PENDIENTE ADMINISTRATIVO | Se conserva la necesidad de comprobación manual ya documentada. |
@@ -329,10 +341,13 @@ migraciones ni se reemplazan Fortify, el calendario o los roles propios.
 Rama main, remoto https://github.com/JavierHernandez1/LigaHub. El 10/12/2026 se
 publicaron los siete bloques de código con push ordinario, sin force. El remoto
 pasó de a7825dd a d3f4b1730c10ac0975e3bb5dccffe1d24f93d061; rev-parse y
-ls-remote devolvieron ese mismo hash. Este documento y README forman el octavo
-commit, un cierre documental independiente. Su hash final se entrega en la
-respuesta después de contrastarlo con el remoto y puede consultarse con
-git log -1; no se reescriben los commits anteriores.
+ls-remote devolvieron ese mismo hash. El octavo commit, 99b978f, cerró la
+documentación y también se publicó y contrastó. La repetición final de la auditoría
+detectó los tres avisos adicionales de CommonMark descritos arriba: se corrigieron
+en un noveno bloque real, junto con esta actualización del informe y README.
+La referencia final de ese bloque se entrega en la respuesta después de
+contrastarla con el remoto y puede consultarse con git log -1. No se reescriben
+los commits anteriores para ocultar el ajuste posterior.
 
 | Nº | Hash | Mensaje | Bloque |
 | --- | --- | --- | --- |
@@ -343,7 +358,8 @@ git log -1; no se reescriben los commits anteriores.
 | 5 | ad7c59f | feat: incorporar centro de informes y PDFs de calendario y plantillas | Se agrupan para no dejar enlaces de descarga sin implementación. |
 | 6 | 6f82ef4 | feat: implementar informe PDF complejo de temporada | Agregaciones, resultados y disciplina. |
 | 7 | d3f4b17 | test: reforzar seguridad y regresiones del Sprint 6 | Límites, permisos revocados, traducciones y URL preparada. |
-| 8 | Consultar git log -1 tras el cierre | docs: documentar y cerrar Sprint 6 de LigaHub | Guía, README y verificación final. |
+| 8 | 99b978f | docs: documentar y cerrar Sprint 6 de LigaHub | Guía, README y verificación final inicial. |
+| 9 | Consultar git log -1 tras el cierre | fix: corregir avisos de seguridad de CommonMark | Actualización dirigida, nueva auditoría y repetición de la suite completa con cobertura. |
 
 Solo se incluyen fuentes, vistas, tests, documentación y los bloqueos Composer.
 No se incluyen .env, bases personales/temporales, vendor, node_modules, logs,
@@ -356,6 +372,8 @@ El inventario docente y los objetivos globales ajenos a esta fase siguen pendien
 - [Livewire 4: pruebas](https://livewire.laravel.com/docs/4.x/testing)
 - [Livewire 4: paginación](https://livewire.laravel.com/docs/4.x/pagination)
 - [Metadata de Laravel Dompdf](https://packagist.org/packages/barryvdh/laravel-dompdf)
+- [Aviso de CommonMark corregido](https://github.com/thephpleague/commonmark/security/advisories/GHSA-jj45-w5cj-2hc8)
+- [CommonMark 2.10.11](https://github.com/thephpleague/commonmark/releases/tag/2.10.11)
 
 Se han leído AGENTS.md y las guías de testing de Boost instaladas. Su búsqueda
 MCP no está expuesta en esta sesión; las APIs se contrastaron con documentación

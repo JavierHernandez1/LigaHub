@@ -14,6 +14,10 @@ Incluye los archivos nuevos de la raíz, los dos archivos de bloqueo y la docume
 
 Usa PHP 8.3 o 8.4 con `pdo_sqlite` (SQLite 3.35 o posterior para revertir las asignaciones), Composer 2 y Node 24 con npm. La versión bloqueada del proyecto es Laravel 13.46.0 con Fortify 1.41.0, Livewire 4.4.9, Dompdf Laravel 3.1.2 y Vite 8.3.5. El avance de Laravel dentro de la versión 13 corrige avisos de seguridad publicados después del cierre anterior; no cambia Fortify ni Livewire. La base de desarrollo y entrega es SQLite. Boost es una dependencia de desarrollo.
 
+La repetición de la auditoría de cierre también corrigió `league/commonmark`
+de 2.10.3 a 2.10.11, sin actualizar otros paquetes. Usa `composer install` con
+el `composer.lock` entregado para reproducir estas versiones.
+
 Desde la raíz, en una instalación vacía:
 
 ```powershell
