@@ -11,9 +11,13 @@ class PdfReports
     {
         $view = match ($report) {
             'calendar' => 'reports.calendar', 'squad' => 'reports.squad',
+            'season' => 'reports.season',
         };
-        $filename = $report === 'calendar' ? 'calendario-temporada-'.$data['season']->id.'.pdf'
-            : 'plantilla-equipo-'.$data['team']->id.'-temporada-'.$data['season']->id.'.pdf';
+        $filename = match ($report) {
+            'calendar' => 'calendario-temporada-'.$data['season']->id.'.pdf',
+            'squad' => 'plantilla-equipo-'.$data['team']->id.'-temporada-'.$data['season']->id.'.pdf',
+            'season' => 'informe-general-temporada-'.$data['season']->id.'.pdf',
+        };
         $pdf = Pdf::loadView($view, $data)->setPaper('a4')->setOptions([
             'isRemoteEnabled' => false, 'isPhpEnabled' => false, 'isJavascriptEnabled' => false,
             'chroot' => public_path(), 'defaultFont' => 'DejaVu Sans', 'isFontSubsettingEnabled' => true,

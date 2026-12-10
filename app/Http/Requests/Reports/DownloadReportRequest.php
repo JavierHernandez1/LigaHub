@@ -32,7 +32,7 @@ class DownloadReportRequest extends FormRequest
         return [...FixtureFiltersRequest::rulesFor($user, $hasFrom),
             'competition' => ['required', 'integer', Rule::exists('competitions', 'id')->withoutTrashed()],
             'season' => ['required', 'integer', Rule::exists('seasons', 'id')->withoutTrashed()],
-            'team' => [$report === 'squad' ? 'required' : 'nullable', 'integer', 'exists:teams,id'],
+            'team' => [$report === 'season' ? 'prohibited' : ($report === 'squad' ? 'required' : 'nullable'), 'integer', 'exists:teams,id'],
             'matchday' => $report === 'calendar' ? ['nullable', 'integer', 'between:1,65535'] : ['prohibited'],
             ...($report !== 'calendar' ? ['from' => ['prohibited'], 'until' => ['prohibited'], 'status' => ['prohibited']] : []),
             'mine' => ['prohibited']];

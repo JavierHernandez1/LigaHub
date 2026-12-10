@@ -19,7 +19,7 @@ Route::middleware('auth')->group(function () {
     Route::view('/manage/players', 'manage.players')->middleware('can:viewAny,App\Models\Player')->name('manage.players');
     Route::view('/reports', 'reports.index')->name('reports.index');
     Route::get('/reports/{report}', DownloadReportController::class)
-        ->where('report', 'calendar|squad')->name('reports.download');
+        ->where('report', 'calendar|squad|season')->name('reports.download');
 
     Route::resource('competitions', CompetitionController::class);
     Route::scopeBindings()->prefix('competitions/{competition}/seasons/{season}/operations')

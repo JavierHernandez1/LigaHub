@@ -85,6 +85,9 @@ class ReportCenter extends Component
         if ($user->cannot('viewAny', Team::class)) {
             unset($types['squad']);
         }
+        if ($user->cannot('create', Competition::class)) {
+            unset($types['season']);
+        }
         $seasons = Season::where('competition_id', $this->competition)->orderByDesc('starts_on')->pluck('name', 'id')->all();
         $teams = Team::withTrashed()->withSeasonActivity((int) $this->season)
             ->when($this->report === 'squad' && $user->hasRole('coach'), fn ($query) => $query->managedBy($user))

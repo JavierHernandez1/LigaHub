@@ -28,7 +28,9 @@ CRUD completos y tres PDFs, uno complejo. No equivale al proyecto global termina
   jugadores su consulta propia, sin privilegios globales nuevos.
 - Centro de informes y PDFs de calendario/plantilla: FUNCIONALES, 15 casos
   dirigidos pasan con generación PDF real, privacidad y separación de datos.
-- Informe complejo y verificación visual/final: EN CURSO.
+- Informe complejo: FUNCIONAL, siete casos dirigidos aprobados. Resumen general,
+  actividad, goles oficiales, resultados y disciplina, sin inventar puntos.
+- Verificación visual, seguridad adicional y suite final: EN CURSO.
 
 ## Seguridad y conservación
 
