@@ -13,6 +13,7 @@ Route::view('/', 'welcome')->name('home');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::view('/manage/competitions', 'manage.competitions')->middleware('can:viewAny,App\Models\Competition')->name('manage.competitions');
 
     Route::resource('competitions', CompetitionController::class);
     Route::scopeBindings()->prefix('competitions/{competition}/seasons/{season}/operations')

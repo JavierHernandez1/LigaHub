@@ -19,7 +19,9 @@ CRUD completos y tres PDFs, uno complejo. No equivale al proyecto global termina
   avisos en seis dependencias preexistentes, publicados tras el cierre anterior.
 - Corrección de seguridad necesaria: Laravel 13.40.0 a 13.46.0 y sus dependencias
   afectadas, sin cambio mayor. No se suprimen avisos ni se ignoran requisitos.
-- CRUD: EN CURSO. Los nuevos permisos administrativos de equipos y fichas son
+- Competiciones: FUNCIONAL, CRUD Livewire y controlador antiguo con servicio y
+  reglas compartidas; 31 casos dirigidos aprobados. No se retiran rutas antiguas.
+- Equipos y jugadores: EN CURSO. Los nuevos permisos administrativos de equipos y fichas son
   exclusivamente admin; entrenadores conservan gestión de sus afiliaciones,
   jugadores su consulta propia, sin privilegios globales nuevos.
 - Informes y verificación: PENDIENTES. No se anticipan resultados.

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreCompetitionRequest;
 use App\Http\Requests\UpdateCompetitionRequest;
 use App\Models\Competition;
+use App\Services\CompetitionManagement;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -42,7 +43,7 @@ class CompetitionController extends Controller
     {
         Gate::authorize('create', Competition::class);
 
-        $competition = Competition::create($request->validated());
+        $competition = app(CompetitionManagement::class)->save($request->user(), $request->validated());
 
         return redirect()
             ->route('competitions.show', $competition)
@@ -71,7 +72,7 @@ class CompetitionController extends Controller
     ): RedirectResponse {
         Gate::authorize('update', $competition);
 
-        $competition->update($request->validated());
+        app(CompetitionManagement::class)->save($request->user(), $request->validated(), $competition);
 
         return redirect()
             ->route('competitions.show', $competition)
@@ -82,7 +83,7 @@ class CompetitionController extends Controller
     {
         Gate::authorize('delete', $competition);
 
-        $competition->delete();
+        app(CompetitionManagement::class)->retire(request()->user(), $competition);
 
         return redirect()
             ->route('competitions.index')

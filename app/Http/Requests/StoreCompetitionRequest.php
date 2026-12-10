@@ -16,18 +16,29 @@ class StoreCompetitionRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        if (is_string($name = $this->input('name')) && in_array($this->input('slug'), [null, ''], true)) {
-            $this->merge([
-                'slug' => Str::slug($name),
-            ]);
-        }
+        $this->merge(self::normalize($this->all()));
     }
 
     public function rules(): array
     {
+        return self::rulesFor($this->route('competition'));
+    }
+
+    public static function normalize(array $data): array
+    {
+        $data = array_map(fn ($value) => is_string($value) ? trim($value) : $value, $data);
+        if (is_string($data['name'] ?? null) && blank($data['slug'] ?? null)) {
+            $data['slug'] = Str::slug($data['name']);
+        }
+
+        return $data;
+    }
+
+    public static function rulesFor(?Competition $competition = null): array
+    {
         return [
             'name' => ['required', 'string', 'max:255'],
-            'slug' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique('competitions', 'slug')->ignore($this->route('competition'))],
+            'slug' => ['required', 'string', 'max:255', 'alpha_dash', Rule::unique('competitions', 'slug')->ignore($competition)],
             'description' => ['nullable', 'string', 'max:10000'],
             'type' => ['required', 'string', 'max:50', Rule::in(array_keys(Competition::TYPES))],
             'organizer' => ['nullable', 'string', 'max:255'],

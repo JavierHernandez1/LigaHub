@@ -1,6 +1,7 @@
 <x-app-layout title="Competiciones | LigaHub">
     <x-section-banner title="Competiciones" eyebrow="Ligas, copas y torneos">
         <x-slot:actions>
+            <a href="{{ route('manage.competitions') }}" class="lh-secondary">Gestión en directo</a>
             @can('create', App\Models\Competition::class)
                 <a href="{{ route('competitions.create') }}" class="lh-primary"><i data-lucide="plus" aria-hidden="true"></i> Nueva competición</a>
             @endcan
