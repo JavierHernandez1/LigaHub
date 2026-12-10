@@ -22,4 +22,19 @@ class TeamPolicy
     {
         return $user->hasRole('admin') && ! $team->trashed();
     }
+
+    public function create(User $user): bool
+    {
+        return $user->hasRole('admin');
+    }
+
+    public function update(User $user, Team $team): bool
+    {
+        return $this->create($user) && ! $team->trashed();
+    }
+
+    public function delete(User $user, Team $team): bool
+    {
+        return $this->update($user, $team);
+    }
 }

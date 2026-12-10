@@ -1,5 +1,6 @@
 <x-app-layout title="Equipos | LigaHub">
     <x-section-banner title="Equipos" eyebrow="Clubes y plantillas" image="team-huddle.webp" />
+    <a class="lh-secondary mt-4 inline-flex" href="{{ route('manage.teams') }}">Gestión en directo</a>
     <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @forelse ($teams as $team)
             <li>
