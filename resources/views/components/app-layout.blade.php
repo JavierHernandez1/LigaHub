@@ -27,6 +27,7 @@
                     <a class="lh-nav-link" href="{{ route('dashboard') }}" @if (request()->routeIs('dashboard')) aria-current="page" @endif>Panel</a>
                     <a class="lh-nav-link" href="{{ route('competitions.index') }}" @if (request()->routeIs('competitions.*')) aria-current="page" @endif>Competiciones</a>
                     <a class="lh-nav-link" href="{{ route('fixtures.index') }}" @if (request()->routeIs('fixtures.*')) aria-current="page" @endif>Partidos</a>
+                    <a class="lh-nav-link" href="{{ route('reports.index') }}" @if (request()->routeIs('reports.*')) aria-current="page" @endif>Informes</a>
                     @can('viewAny', App\Models\Team::class)
                         <a class="lh-nav-link" href="{{ route('teams.index') }}" @if (request()->routeIs('teams.*')) aria-current="page" @endif>Equipos</a>
                     @endcan

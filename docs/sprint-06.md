@@ -26,7 +26,9 @@ CRUD completos y tres PDFs, uno complejo. No equivale al proyecto global termina
   Los nuevos permisos administrativos de equipos y fichas son
   exclusivamente admin; entrenadores conservan gestión de sus afiliaciones,
   jugadores su consulta propia, sin privilegios globales nuevos.
-- Informes y verificación: PENDIENTES. No se anticipan resultados.
+- Centro de informes y PDFs de calendario/plantilla: FUNCIONALES, 15 casos
+  dirigidos pasan con generación PDF real, privacidad y separación de datos.
+- Informe complejo y verificación visual/final: EN CURSO.
 
 ## Seguridad y conservación
 

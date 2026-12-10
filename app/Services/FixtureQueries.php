@@ -13,14 +13,19 @@ class FixtureQueries
 {
     public function paginate(array $filters, User $user): LengthAwarePaginator
     {
+        return $this->filtered($filters, $user)->orderByDesc('scheduled_at')->orderByDesc('id')
+            ->paginate(10)->appends($filters);
+    }
+
+    public function filtered(array $filters, User $user): Builder
+    {
         return Fixture::with(['homeTeam', 'awayTeam', 'venue'])
             ->when($filters['mine'] ?? false, fn (Builder $query) => $query->assignedTo($user))
             ->when($filters['season'] ?? null, fn (Builder $query, $id) => $query->where('season_id', $id))
             ->when($filters['team'] ?? null, fn (Builder $query, $id) => $query->involvingTeam((int) $id))
             ->when($filters['status'] ?? null, fn (Builder $query, $status) => $query->withStatus($status))
-            ->scheduledBetween($filters['from'] ?? null, $filters['until'] ?? null)
-            ->orderByDesc('scheduled_at')->orderByDesc('id')
-            ->paginate(10)->appends($filters);
+            ->when($filters['matchday'] ?? null, fn (Builder $query, $day) => $query->where('matchday', $day))
+            ->scheduledBetween($filters['from'] ?? null, $filters['until'] ?? null);
     }
 
     public function squads(Fixture $fixture, User $user): array

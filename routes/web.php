@@ -4,6 +4,7 @@ use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FixtureController;
 use App\Http\Controllers\PlayerController;
+use App\Http\Controllers\Reports\DownloadReportController;
 use App\Http\Controllers\SeasonOperationController;
 use App\Http\Controllers\SquadMembershipController;
 use App\Http\Controllers\TeamController;
@@ -16,6 +17,9 @@ Route::middleware('auth')->group(function () {
     Route::view('/manage/competitions', 'manage.competitions')->middleware('can:viewAny,App\Models\Competition')->name('manage.competitions');
     Route::view('/manage/teams', 'manage.teams')->middleware('can:viewAny,App\Models\Team')->name('manage.teams');
     Route::view('/manage/players', 'manage.players')->middleware('can:viewAny,App\Models\Player')->name('manage.players');
+    Route::view('/reports', 'reports.index')->name('reports.index');
+    Route::get('/reports/{report}', DownloadReportController::class)
+        ->where('report', 'calendar|squad')->name('reports.download');
 
     Route::resource('competitions', CompetitionController::class);
     Route::scopeBindings()->prefix('competitions/{competition}/seasons/{season}/operations')
