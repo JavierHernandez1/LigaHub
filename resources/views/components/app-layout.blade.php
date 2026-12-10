@@ -34,6 +34,7 @@
                         <a class="lh-nav-link" href="{{ route('players.show', $profile) }}" @if (request()->routeIs('players.show')) aria-current="page" @endif>Mi ficha</a>
                     @endif
                     @if (auth()->user()->hasRole('admin'))
+                        <a class="lh-nav-link" href="{{ route('manage.players') }}">Jugadores</a>
                         <a class="lh-nav-link" href="{{ route('admin.dashboard') }}" @if (request()->routeIs('admin.dashboard')) aria-current="page" @endif>Administración</a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
