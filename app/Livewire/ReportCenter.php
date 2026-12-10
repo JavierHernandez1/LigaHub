@@ -61,7 +61,7 @@ class ReportCenter extends Component
         if (in_array($name, ['team', 'from', 'until', 'matchday', 'status'], true)) {
             $rules = DownloadReportRequest::rulesFor($this->report, auth()->user(), $this->from !== '');
             unset($rules['mine']);
-            $this->validateOnly($name, $rules);
+            $this->validateOnly($name, $rules, (new DownloadReportRequest)->messages());
         }
     }
 

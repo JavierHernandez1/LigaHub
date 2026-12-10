@@ -40,7 +40,7 @@ class PlayerManager extends Component
 
     protected function storeRecord(?Model $record): void
     {
-        $valid = Validator::make(SavePlayerRequest::normalize($this->data), SavePlayerRequest::rulesFor($record))->validate();
+        $valid = Validator::make(SavePlayerRequest::normalize($this->data), SavePlayerRequest::rulesFor($record), (new SavePlayerRequest)->messages())->validate();
         $record ??= new Player;
         $record->fill($valid)->save();
     }

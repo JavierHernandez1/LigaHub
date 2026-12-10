@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Team;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -46,5 +47,16 @@ class SaveTeamRequest extends FormRequest
         }
 
         return array_map(fn ($value) => $value === '' ? null : $value, $data);
+    }
+
+    public function messages(): array
+    {
+        return ['name.required' => 'Introduce el nombre del equipo.', 'name.string' => 'El nombre debe ser texto.',
+            'name.max' => 'El nombre admite hasta 255 caracteres.', 'city.required' => 'Introduce la ciudad.',
+            'city.string' => 'La ciudad debe ser texto.', 'city.max' => 'La ciudad admite hasta 255 caracteres.',
+            'slug.required' => 'Introduce un identificador válido.', 'slug.alpha_dash' => 'Usa letras, números y guiones en el identificador.',
+            'slug.unique' => 'Ya existe un equipo con ese identificador.', 'venue_id.exists' => 'Selecciona una sede disponible.',
+            'venue_id.integer' => 'Selecciona una sede válida.', 'founded_year.integer' => 'El año debe ser un número entero.',
+            'founded_year.between' => 'Indica un año de fundación válido.'];
     }
 }

@@ -36,7 +36,7 @@ class TeamManager extends Component
 
     protected function storeRecord(?Model $record): void
     {
-        $valid = Validator::make(SaveTeamRequest::normalize($this->data), SaveTeamRequest::rulesFor($record))->validate();
+        $valid = Validator::make(SaveTeamRequest::normalize($this->data), SaveTeamRequest::rulesFor($record), (new SaveTeamRequest)->messages())->validate();
         $record ??= new Team;
         $record->fill($valid)->save();
     }

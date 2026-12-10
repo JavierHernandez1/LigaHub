@@ -27,3 +27,17 @@ it('clears dependent ids and cannot bypass private report policies', function ()
     $component->set('competition', (string) $season->competition_id)->set('season', (string) $season->id)
         ->set('report', 'squad')->set('team', (string) Team::firstOrFail()->id)->call('generate')->assertForbidden();
 });
+
+it('downloads every prepared URL including empty optional filters through real HTTP validation', function (string $report) {
+    $this->seed();
+    $season = Season::firstOrFail();
+    $user = User::where('role', 'admin')->firstOrFail();
+    $component = Livewire::actingAs($user)->test(ReportCenter::class)->set('report', $report)
+        ->set('competition', (string) $season->competition_id)->set('season', (string) $season->id);
+    if ($report === 'squad') {
+        $component->set('team', (string) Team::firstOrFail()->id);
+    }
+    $component->call('generate')->assertHasNoErrors();
+    $response = $this->actingAs($user)->get($component->get('downloadUrl'))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    expect(str_starts_with($response->getContent(), '%PDF-'))->toBeTrue();
+})->with(['calendar', 'squad', 'season']);
