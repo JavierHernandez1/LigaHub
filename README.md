@@ -203,9 +203,52 @@ Consulta la guía del Sprint 6 para la demostración segura en una base desechab
 pruebas por bloque, límites y resultados finales. Esta fase llega a cinco clases
 Livewire, tres CRUD y tres PDFs, uno complejo. Los objetivos globales de siete
 componentes, cinco CRUD y cinco PDFs siguen pendientes. No se avanza al Sprint 7.
-Verificación final del 10/12/2026: **254 pruebas, 1.364 aserciones y 95,2 % de
+Verificación del cierre anterior, 10/12/2026: **254 pruebas, 1.364 aserciones y 95,2 % de
 cobertura**. Se comprobaron los tres CRUD en una base temporal, seis roles,
 descargas y PDFs renderizados, pantallas móviles/escritorio y acceso en Herd.
+
+### Requisitos oficiales actualizados: 14/12/2026
+
+El mínimo oficial de esta fase es cuatro clases Livewire acumuladas, tres nuevas,
+dos CRUD y dos PDFs, uno complejo. Se mantienen los cinco componentes, tres CRUD
+y tres PDFs que ya funcionaban; no se han vuelto a implementar ni eliminado extras.
+
+El selector **ES / EN** está en la navegación (en móvil, abre el menú). Español es
+el valor predeterminado. `POST /locale` valida el idioma, guarda la selección en
+sesión y regresa a la misma página, conservando filtros. Livewire 4 conserva el
+idioma durante sus peticiones; los informes se generan en el idioma de la sesión.
+No se traducen nombres de equipos, personas, competiciones ni datos introducidos.
+
+La primera versión bilingüe incluye los tres gestores, el centro de informes,
+los tres PDFs, el calendario y los formularios deportivos y de autenticación
+vinculados. La portada editorial, el dashboard, administración, salidas CLI y
+correos quedan fuera de esta primera traducción completa. No se afirma que toda
+la aplicación sea bilingüe. Los nombres de archivo PDF se conservan por compatibilidad.
+
+Los catálogos están en `lang/es.json`, `lang/en.json` y
+`lang/{es,en}/{validation,auth,passwords,pagination}.php`. Las claves JSON son
+textos, una de las estructuras estándar de Laravel. Las opciones de datos no se
+traducen; solo las enumeraciones marcadas con `translateOptions`.
+
+La auditoría global de formularios de más de dos campos está en
+[docs/sprint-06.md](docs/sprint-06.md): inventario, reglas, autorización, pruebas y
+correcciones. Se corrigieron errores al renderizar filtros inválidos y avisos de
+éxito obsoletos. No se cambiaron reglas deportivas, roles, eventos ni contraseñas.
+La auditoría de dependencias requirió únicamente Pint 1.32.1 a 1.32.2, sin cambiar
+Laravel, Fortify, Livewire ni Dompdf.
+
+```powershell
+php artisan test tests/Feature/SprintSix/TranslationsTest.php
+php artisan test tests/Feature/SprintSix/FormValidationAuditTest.php
+$env:XDEBUG_MODE = 'coverage'
+php vendor/bin/pest --coverage --min=85
+```
+
+Cierre oficial del 14/12/2026: **288 pruebas aprobadas, 2.841 aserciones y 95,3 %
+de cobertura**, sin exclusiones nuevas. Build, Pint y auditoría Composer pasan.
+Se verificaron los tres CRUD en inglés en una base desechable, los seis PDFs
+es/en, diez páginas renderizadas, escritorio/tablet/móvil y navegación bilingüe
+en Herd. El informe del sprint contiene la auditoría y las 17 demostraciones.
 
 ## Colas y automatización del Sprint 5
 

@@ -34,7 +34,8 @@ estaba sin versionar; se conserva. Suite inicial ejecutada: 254 pruebas,
 | Pruebas de traducciones | PENDIENTE | No existen | Implementar |
 
 Seguimiento: 34 pruebas nuevas de idioma y auditoría pasan (1.441 aserciones en
-la primera ejecución conjunta). La suite completa con cobertura está en curso.
+la primera ejecución conjunta). La suite completa definitiva pasa con 288 pruebas,
+2.841 aserciones y 95,3 % de cobertura; se conservan las 254 pruebas anteriores.
 No se avanza al Sprint 7. Pint 1.32.1 presentaba un aviso de escritura fuera del
 proyecto; actualización dirigida exclusivamente a 1.32.2, sin cambiar framework,
 Fortify ni Livewire. Requisitos de plataforma y auditoría Composer pasan.
@@ -80,7 +81,7 @@ corregidos son los avisos obsoletos y las excepciones de filtros en render. Las
 mensajerías de validación y negocio se localizan sin alterar las reglas, sus
 relaciones, sus transacciones o los eventos del Sprint 5.
 
-## Alcance y punto de partida
+## Alcance y punto de partida históricos (10/12/2026)
 
 Inicio: 10/12/2026, raíz C:\Users\javi\Herd\LigaHub, rama main,
 commit a7825dd. Solo output/ estaba sin versionar; no forma parte del sprint.
@@ -261,7 +262,7 @@ registrar User. No se modifica la inscripción/asignación de plantilla ni la
 programación/resultado de partidos: sus servicios siguen disparando los eventos
 correspondientes. Las consultas y las descargas no envían notificaciones.
 
-## Verificación realizada
+## Verificación histórica (10/12/2026)
 
 - Baseline antes de modificar: 178 pruebas, 1.061 aserciones.
 - Casos nuevos de CRUD, informes y seguridad en tests/Feature/SprintSix;
@@ -392,7 +393,7 @@ PlayerTeam::team, FixtureQueries, routes/web.php, app-layout y listados antiguos
 tests/Pest.php, composer.json/lock y README. No se eliminan archivos, no se añaden
 migraciones ni se reemplazan Fortify, el calendario o los roles propios.
 
-## Cumplimiento y límites
+## Cumplimiento y límites históricos (10/12/2026)
 
 | Requisito | Estado | Evidencia / alcance |
 | --- | --- | --- |
@@ -425,9 +426,9 @@ ls-remote devolvieron ese mismo hash. El octavo commit, 99b978f, cerró la
 documentación y también se publicó y contrastó. La repetición final de la auditoría
 detectó los tres avisos adicionales de CommonMark descritos arriba: se corrigieron
 en un noveno bloque real, junto con esta actualización del informe y README.
-La referencia final de ese bloque se entrega en la respuesta después de
-contrastarla con el remoto y puede consultarse con git log -1. No se reescriben
-los commits anteriores para ocultar el ajuste posterior.
+El noveno bloque es 1866868, contrastado con el remoto al cerrar el 10/12.
+Las referencias de la adaptación del 14/12 están al final de este documento.
+No se reescriben los commits anteriores para ocultar el ajuste posterior.
 
 | Nº | Hash | Mensaje | Bloque |
 | --- | --- | --- | --- |
@@ -439,7 +440,7 @@ los commits anteriores para ocultar el ajuste posterior.
 | 6 | 6f82ef4 | feat: implementar informe PDF complejo de temporada | Agregaciones, resultados y disciplina. |
 | 7 | d3f4b17 | test: reforzar seguridad y regresiones del Sprint 6 | Límites, permisos revocados, traducciones y URL preparada. |
 | 8 | 99b978f | docs: documentar y cerrar Sprint 6 de LigaHub | Guía, README y verificación final inicial. |
-| 9 | Consultar git log -1 tras el cierre | fix: corregir avisos de seguridad de CommonMark | Actualización dirigida, nueva auditoría y repetición de la suite completa con cobertura. |
+| 9 | 1866868 | fix: corregir avisos de seguridad de CommonMark | Actualización dirigida, nueva auditoría y repetición de la suite completa con cobertura. |
 
 Solo se incluyen fuentes, vistas, tests, documentación y los bloqueos Composer.
 No se incluyen .env, bases personales/temporales, vendor, node_modules, logs,
@@ -458,3 +459,213 @@ El inventario docente y los objetivos globales ajenos a esta fase siguen pendien
 Se han leído AGENTS.md y las guías de testing de Boost instaladas. Su búsqueda
 MCP no está expuesta en esta sesión; las APIs se contrastaron con documentación
 oficial de Livewire 4 y con el código/metadata de las versiones instaladas.
+
+## Cierre de la adaptación oficial del 14/12/2026
+
+### Componentes acreditados, sin duplicados
+
+| Clase en app/Livewire | Función | Incorporación | CRUD completo | Pruebas |
+| --- | --- | --- | --- | --- |
+| FixtureCalendar | Calendario, URL, filtros, paginación, refresco y polling | Sprint 5 | No | LivewireCalendarTest, CalendarDateFilterTest |
+| CompetitionManager | Alta, consulta, edición y retirada de competiciones | Sprint 6, d0d2243 | Sí | SprintSix/Livewire/CompetitionManagerTest, TranslationsTest |
+| TeamManager | Alta, consulta, edición y retirada de equipos | Sprint 6, 04deba9 | Sí | SprintSix/Livewire/TeamManagerTest, TranslationsTest |
+| PlayerManager | Alta, consulta, edición y retirada de fichas | Sprint 6, 8c5f0d9 | Sí | SprintSix/Livewire/PlayerManagerTest, TranslationsTest |
+| ReportCenter | Filtros dependientes, preview paginada y descargas | Sprint 6, ad7c59f | No | SprintSix/Livewire/ReportCenterTest, TranslationsTest |
+
+El mínimo oficial de tres clases nuevas/cuatro acumuladas se supera con cuatro
+nuevas/cinco acumuladas. No se cuenta el trait ManagesRecords como una clase
+Livewire. No se ha rehecho ninguno de los tres CRUD ni añadido un sexto componente.
+Las cinco policies, los roles propios y las reglas por asignación se conservan.
+
+### PDFs y datos reales
+
+No se añade una segunda librería ni un cuarto informe. Se localizan los tres que
+ya existían: calendario, plantilla y general de temporada. Las rutas permanecen
+GET /reports/calendar, /reports/squad y /reports/season, con sus filtros validados,
+auth y policies en cada descarga. Las pruebas originales de aislamiento,
+agregaciones, ausencia de escrituras y denegación se conservan.
+
+El informe complejo usa ReportData::overview, SeasonReports::activity/discipline,
+Team::withSeasonActivity y Player::withSeasonDiscipline. El marcador oficial
+procede de Fixture, no de reconstruir eventos incompletos. No se calculan puntos
+ni sanciones inventadas. Los datos se consultan de SQLite; únicamente el entorno
+temporal de QA y los tests usan la siembra/factories, nunca se añaden datos
+ficticios a la base personal para completar un informe.
+
+### Internacionalización y límites reales
+
+- lang/es.json y lang/en.json contienen los textos de interfaz y mensajes de
+  negocio. Laravel admite estas claves de texto completas, en lugar de exigir
+  identificadores artificiales para cada frase. Ambos catálogos tienen las mismas
+  claves, comprobadas por tests.
+- lang/{es,en}/{validation,auth,passwords,pagination}.php contienen reglas,
+  atributos y mensajes del framework. No se han añadido dependencias para idiomas.
+- SetLocale se incorpora al grupo web después de la sesión. Valida el valor
+  almacenado, toma config(app.locale) como predeterminado y restaura el contexto
+  anterior en finally para no contaminar otra petición.
+- LocaleController y ChangeLocaleRequest implementan POST /locale, con CSRF,
+  códigos es/en y regreso solo a una URL del mismo origen. Una entrada incorrecta
+  no sobrescribe la sesión; un referer externo vuelve al inicio.
+- El selector ES/EN está en app-layout, disponible para invitados y autenticados.
+  En móvil se abre el menú. El idioma HTML es dinámico y no se cambia el usuario
+  ni sus permisos. Solo se ajustaron APP_LOCALE/APP_FALLBACK_LOCALE a es en la
+  configuración de ejemplo y en el .env local, que no se incluye en Git.
+- Livewire 4.4.9 conserva el locale en su snapshot mediante SupportLocales,
+  comprobado en el código instalado y con hidratación real de componentes. No se
+  modifica vendor ni se confía en un idioma enviado como campo público del CRUD.
+- Las vistas y Requests utilizan __(). ReportData localiza el título y las vistas
+  PDF traducen etiquetas, resumen, posiciones, estados y notas. PdfReports
+  localiza la numeración. Los nombres de archivo antiguos se conservan.
+- Select mantiene translateOptions=false por defecto: nombres propios de equipos,
+  personas, temporadas y competiciones no pasan por el traductor. Solo se marcan
+  enumeraciones conocidas (tipos, estados, posiciones, pies e informes).
+- Alcance bilingüe: gestores, centro y tres PDFs, calendario, navegación y
+  formularios deportivos/autenticación vinculados. Portada editorial, dashboard,
+  administración, CLI y correos no se presentan como íntegramente traducidos.
+  Las fechas mantienen d/m/Y; la interfaz nativa del selector de fecha depende
+  del idioma/configuración del navegador, no de textos almacenados en Blade.
+
+### Verificación visual de esta adaptación
+
+- Base temporal nueva ligahub-bilingual-*.sqlite: diez migraciones y seed pasan.
+  Nunca se ejecutó migrate:fresh contra la base personal.
+- Chrome/Playwright: tres CRUD completos en inglés en la base temporal, con
+  validación, consulta, edición y retirada. Los registros QA no se crearon en Herd.
+- Se descargaron los tres tipos PDF en es/en desde ReportCenter, seis archivos
+  reales. Se renderizaron e inspeccionaron sus diez páginas; pdfplumber comprobó
+  etiquetas/numeración correctas y cero caracteres fuera de página.
+- Doce capturas de gestores e informes a 1440, 1024 y 390 px, sin desbordamiento.
+  Los nombres deportivos se mantienen y no se traducen como etiquetas.
+- Herd estaba detenido al intentar la prueba. Se arrancó la aplicación instalada
+  y ligahub.test pasó a responder 200. Se repitió login admin y navegación por
+  las cuatro pantallas en ambos idiomas, sin escrituras deportivas personales.
+- Tras npm run build se volvió a comprobar Herd y a inspeccionar informes en
+  escritorio y móvil. Cero errores JS en esa navegación.
+- En Herd se comprobó además loader visible con una petición demorada, Save
+  deshabilitado durante el envío, error en inglés y cambio desde el menú móvil
+  a español conservando search=Municipal en la URL. Se envió un formulario vacío:
+  la validación impidió crear un registro personal.
+- Las capturas/PDFs solo están en %TEMP%/ligahub-bilingual-qa, fuera de Git.
+  Los intentos iniciales de QA necesitaron buscar el jugador recién creado,
+  porque su apellido lo situaba en otra página. No era un fallo de persistencia.
+- Durante el arranque de Herd terminaron los procesos PHP de la instancia temporal
+  y de una ejecución con cobertura aún abierta. Ese intento no se cuenta como
+  aprobado; se lanzó de nuevo la suite completa con Herd ya estable.
+
+### Defensa: diecisiete comprobaciones
+
+En Herd usa admin@ligahub.test con la contraseña demo documentada; en siembra
+nueva es password. No se han cambiado contraseñas existentes. Usa la instancia
+desechable documentada más arriba para crear, editar o retirar durante la defensa.
+Para denegaciones, fan@ligahub.test y coach@ligahub.test están en esa siembra.
+
+1. Abre app/Livewire: muestra FixtureCalendar y los cuatro componentes nuevos;
+   explica que son cinco acumulados y el mínimo oficial es cuatro.
+2. Señala los commits d0d2243, 04deba9 y 8c5f0d9: tres clases nuevas acreditables;
+   ReportCenter es una cuarta clase adicional que se conserva.
+3. Admin, /manage/competitions: crear, consultar, editar y retirar en la base demo.
+   Abre CompetitionManager, ManagesRecords y CompetitionManagement.
+4. Admin, /manage/teams: repite el ciclo y muestra SaveTeamRequest y TeamPolicy.
+   La retirada usa SoftDeletes; no destruye partidos ni afiliaciones.
+5. Guarda sin nombre o con una fecha futura en jugadores. Abre los FormRequest,
+   sus reglas compartidas y los mensajes en lang/es.json y lang/en.json.
+6. Fan: /manage/players devuelve 403. Coach no puede editar datos globales.
+   Abre las policies, Gate en acciones y SecurityRegressionTest.
+7. Con red lenta en DevTools, guarda un formulario vacío: se ve Actualizando/Updating
+   y el botón se deshabilita. Abre manager-feedback y manager-save.
+8. Señala el error junto al campo y que no existe un nuevo registro. Busca
+   validFilters: un filtro inválido devuelve un listado vacío y errores, no excepción.
+9. /reports, calendario: selecciona competición/temporada y descarga. Abre
+   DownloadReportRequest, FixtureQueries y reports/calendar.blade.php.
+10. Admin/organizer, /reports, informe general: descarga el PDF complejo. Abre
+    ReportData::overview y reports/season.blade.php.
+11. Relaciona un marcador/tarjeta de la ficha con el PDF. Muestra agregaciones SQL
+    y los tests de dos temporadas, sin puntos ni sanciones inventadas.
+12. Pulsa EN: títulos, botones y errores de esos módulos cambian. Enseña
+    POST /locale, LocaleController y ChangeLocaleRequest.
+13. Navega, recarga y usa un filtro Livewire: sigue en inglés. Muestra SetLocale,
+    bootstrap/app.php y SupportLocales de la versión instalada (sin modificarlo).
+14. Descarga el calendario/general en inglés: títulos, pie y Page cambian, pero
+    nombres, marcadores y tarjetas siguen siendo los mismos datos deportivos.
+15. Abre los dos JSON y validation.php de ambos idiomas. Señala una llamada __()
+    y explica translateOptions=false para no traducir nombres propios.
+16. Ejecuta TranslationsTest y FormValidationAuditTest; después la suite completa
+    con cobertura. Abre también los tests CRUD/PDF previos, que no se eliminaron.
+17. Muestra la tabla de formularios al inicio de este documento. Elige uno y sigue
+    vista > ruta > Request > servicio > policy > test; _token/_method no cuentan.
+
+### Fuentes y decisiones contrastadas
+
+- [Laravel 13: localización y catálogos JSON](https://laravel.com/php/docs/13.x/localization).
+- [Pint: aviso corregido desde 1.32.2](https://github.com/laravel/pint/security/advisories/GHSA-x3fj-vxgr-g763).
+- La guía de localización de Livewire no estaba disponible en la URL consultada;
+  se comprobó directamente vendor/livewire/livewire/src/Features/SupportLocales,
+  de la versión 4.4.9 instalada. Las pruebas y el navegador verifican ese recorrido.
+
+### Resultados definitivos y publicación
+
+- Suite completa con todas las regresiones: 288 pruebas aprobadas y 2.841
+  aserciones, en 635,003 segundos. Comando ejecutado: XDEBUG_MODE=coverage y
+  php vendor/bin/pest --coverage --min=85 --compact --do-not-cache-result.
+- Cobertura de líneas en app: 95,3 %, frente al 95,2 % histórico. phpunit.xml y
+  el conjunto de archivos medidos no se modificaron; no se excluyeron clases.
+- Las nuevas pruebas usan Pest y RefreshDatabase dentro del SprintSix ya
+  configurado. Son 19 casos de traducción y 15 de auditoría, además de todas las
+  pruebas CRUD/PDF/permisos anteriores.
+- npm run build pasa con Vite 8.3.5; Pint pasa con 1.32.2. composer audit devuelve
+  cero avisos y composer check-platform-reqs pasa con PHP 8.3.26. route:list
+  muestra 38 rutas de aplicación (37 anteriores más POST /locale); list,
+  event:list y schedule:list conservan comandos, cinco asociaciones y tareas.
+- Laravel 13.46.0, Fortify 1.41.0, Livewire 4.4.9 y Dompdf Laravel 3.1.2 no cambian.
+- El último repaso corrigió una entidad HTML de la etiqueta Árbitro: se utiliza
+  texto Unicode traducible y escapado, evitando mostrar &Aacute;rbitro literalmente.
+- Los archivos de QA no se publican. La instancia temporal terminó; Herd queda
+  disponible en http://ligahub.test. No se recreó la base personal, ni se cambió
+  ninguna contraseña. output/ permanece sin versionar y ajeno a esta entrega.
+
+Commits nuevos de esta adaptación, posteriores a 1866868:
+
+| Hash | Mensaje | Funcionalidad | Publicación |
+| --- | --- | --- | --- |
+| de882d9 | feat: implementar internacionalizacion en espanol e ingles | Catálogos, selector seguro, sesión, Livewire, PDFs y pruebas; parche dirigido de Pint. | Incluido en el push final de main. |
+| 4ef8776 | fix: auditar y reforzar validaciones de formularios | Errores de filtros sin excepción, avisos correctos, inventario y pruebas de validación. | Incluido en el push final de main. |
+| Referencia entregada en el informe final | docs: actualizar documentacion y cerrar Sprint 6 | README, evidencias definitivas, corrección de etiqueta y cierre oficial. | Incluido en el push final de main, con referencia remota contrastada. |
+
+La referencia del tercer commit se comunica tras el push; el documento forma
+parte de ese commit y no necesita otro commit artificial para escribir su propio
+hash. Se identifica después con git log --grep="docs: actualizar documentacion y
+cerrar Sprint 6" -1 --format=%H. Rama final main; remoto
+https://github.com/JavierHernandez1/LigaHub. Sin force, rebase ni historial reescrito.
+Se verifica rev-parse HEAD contra ls-remote origin refs/heads/main antes de entregar.
+
+Queda completado el alcance oficial de esta fase, no el proyecto global. Se
+conservan extras funcionales, pero siete componentes/cinco CRUD/cinco PDFs,
+actas completas, sanciones, clasificación oficial, fichajes y el inventario
+administrativo docente siguen fuera de esta adaptación. No se avanza al Sprint 7.
+
+### Cumplimiento oficial del Sprint 6 actualizado
+
+| Nº | Requisito oficial | Estado | Evidencia |
+| --- | --- | --- | --- |
+| 1 | Tres clases Livewire nuevas. | COMPLETADO | Cuatro clases reales incorporadas en Sprint 6; ninguna duplicada en esta adaptación. |
+| 2 | Cuatro clases Livewire acumuladas. | COMPLETADO | Cinco, incluido FixtureCalendar del Sprint 5. |
+| 3 | Dos CRUD completos. | COMPLETADO | Tres: CompetitionManager, TeamManager y PlayerManager; altas/consulta/edición/retirada probadas. |
+| 4 | Componentes de vista integrados. | COMPLETADO | input, label, select, date, checkbox y textarea usados realmente. |
+| 5 | Validación. | COMPLETADO | FormRequest, reglas compartidas, servicios y validFilters; inventario global revisado. |
+| 6 | Autorización. | COMPLETADO | Cinco policies, Gate en acciones y descargas, asignaciones y propiedades Locked. |
+| 7 | Estados de carga. | COMPLETADO | wire:loading/disabled; loader y botón deshabilitado comprobados en Herd. |
+| 8 | Mensajes de error. | COMPLETADO | Errores junto al campo y resúmenes es/en; sin éxito obsoleto tras fallo. |
+| 9 | Dos PDF. | COMPLETADO | Tres tipos conservados, seis descargas reales es/en. |
+| 10 | Un PDF complejo. | COMPLETADO | Informe general con resumen, actividad, resultados, goles y disciplina. |
+| 11 | Datos reales en los informes. | COMPLETADO | Consultas Eloquent y servicios de temporada, pruebas exactas y aislamiento. |
+| 12 | Español preparado. | COMPLETADO | Predeterminado es, catálogos y selector funcional. |
+| 13 | Inglés preparado. | COMPLETADO | Selección en sesión, recarga/navegación/hidratación y PDFs comprobados. |
+| 14 | Textos terminados trasladados a traducciones. | COMPLETADO | 321 claves por JSON más catálogos PHP; alcance bilingüe delimitado expresamente. |
+| 15 | Auditoría de formularios de más de dos campos. | COMPLETADO | Tabla de 16 entradas con campos, servidor, autorización, pruebas y correcciones. |
+| 16 | Pruebas de componentes. | COMPLETADO | Tests Livewire anteriores más hidratación es/en; pantallas reales. |
+| 17 | Pruebas CRUD. | COMPLETADO | Tres ciclos completos, persistencia, histórico y validación. |
+| 18 | Pruebas de autorización. | COMPLETADO | Roles, asignaciones, revocaciones, IDs manipulados y descargas. |
+| 19 | Pruebas PDF. | COMPLETADO | PDF real, cabeceras, filtros, datos y seis casos es/en; diez páginas inspeccionadas. |
+| 20 | Pruebas de traducciones. | COMPLETADO | TranslationsTest: selección, rechazo, contexto, Livewire, datos y catálogos equivalentes. |
+| 21 | Commits creados. | COMPLETADO | Dos bloques funcionales y un cierre; no se duplican los nueve anteriores. |
+| 22 | Push a GitHub. | COMPLETADO | Push ordinario a main; hash local/remoto contrastado y comunicado al entregar. |
