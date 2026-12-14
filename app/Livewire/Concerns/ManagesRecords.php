@@ -5,6 +5,7 @@ namespace App\Livewire\Concerns;
 use DateTimeInterface;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Locked;
 
 trait ManagesRecords
@@ -27,6 +28,22 @@ trait ManagesRecords
     abstract protected function defaults(): array;
 
     abstract protected function storeRecord(?Model $record): void;
+
+    protected function validFilters(array $rules): bool
+    {
+        $validator = Validator::make($this->only(array_keys($rules)), $rules);
+        if ($validator->fails()) {
+            foreach ($validator->errors()->messages() as $field => $messages) {
+                foreach ($messages as $message) {
+                    $this->addError($field, $message);
+                }
+            }
+
+            return false;
+        }
+
+        return true;
+    }
 
     public function create(): void
     {
@@ -61,6 +78,7 @@ trait ManagesRecords
 
     public function save(): void
     {
+        $this->notice = '';
         $record = $this->recordId ? $this->recordClass()::findOrFail($this->recordId) : null;
         Gate::authorize($record ? 'update' : 'create', $record ?? $this->recordClass());
         $this->storeRecord($record);
@@ -77,6 +95,7 @@ trait ManagesRecords
 
     public function retire(): void
     {
+        $this->notice = '';
         abort_unless($this->retiringId !== null, 422);
         $record = $this->recordClass()::findOrFail($this->retiringId);
         Gate::authorize('delete', $record);
@@ -93,7 +112,7 @@ trait ManagesRecords
 
     public function closeEditor(): void
     {
-        $this->reset('recordId', 'retiringId', 'mode', 'data');
+        $this->reset('recordId', 'retiringId', 'mode', 'data', 'notice');
         $this->resetValidation();
     }
 }

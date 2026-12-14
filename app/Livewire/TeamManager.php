@@ -44,6 +44,7 @@ class TeamManager extends Component
     public function updated(string $name): void
     {
         if (in_array($name, ['search', 'city'], true)) {
+            $this->resetValidation($name);
             $this->resetPage();
         }
     }
@@ -51,8 +52,8 @@ class TeamManager extends Component
     public function render(): View
     {
         Gate::authorize('viewAny', Team::class);
-        Validator::make($this->only(['search', 'city']), ['search' => ['string', 'max:100'], 'city' => ['string', 'max:255']])->validate();
-        $records = Team::with('venue')->when(auth()->user()->hasRole('coach'), fn ($query) => $query->managedBy(auth()->user()))
+        $valid = $this->validFilters(['search' => ['string', 'max:100'], 'city' => ['string', 'max:255']]);
+        $records = Team::with('venue')->when(! $valid, fn ($query) => $query->whereRaw('1 = 0'))->when(auth()->user()->hasRole('coach'), fn ($query) => $query->managedBy(auth()->user()))
             ->where('name', 'like', '%'.$this->search.'%')->when($this->city !== '', fn ($query) => $query->where('city', $this->city))
             ->orderBy('name')->orderBy('id')->paginate(10);
         $venues = Venue::withTrashed()->where(function ($query): void {

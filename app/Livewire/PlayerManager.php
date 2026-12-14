@@ -48,6 +48,7 @@ class PlayerManager extends Component
     public function updated(string $name): void
     {
         if (in_array($name, ['search', 'team', 'season'], true)) {
+            $this->resetValidation($name);
             $this->resetPage();
         }
     }
@@ -55,11 +56,11 @@ class PlayerManager extends Component
     public function render(): View
     {
         Gate::authorize('viewAny', Player::class);
-        Validator::make($this->only(['search', 'team', 'season']), [
+        $valid = $this->validFilters([
             'search' => ['string', 'max:100'], 'team' => ['nullable', 'integer', 'exists:teams,id'],
             'season' => ['nullable', 'integer', 'exists:seasons,id'],
-        ])->validate();
-        $records = Player::query()->where(fn ($query) => $query->where('first_name', 'like', '%'.$this->search.'%')->orWhere('last_name', 'like', '%'.$this->search.'%'))
+        ]);
+        $records = Player::query()->when(! $valid, fn ($query) => $query->whereRaw('1 = 0'))->where(fn ($query) => $query->where('first_name', 'like', '%'.$this->search.'%')->orWhere('last_name', 'like', '%'.$this->search.'%'))
             ->when($this->team !== '' || $this->season !== '', fn ($query) => $query->whereHas('squadMemberships', fn ($members) => $members
                 ->when($this->team !== '', fn ($members) => $members->where('team_id', $this->team))
                 ->when($this->season !== '', fn ($members) => $members->where('season_id', $this->season))))

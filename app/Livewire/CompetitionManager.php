@@ -7,7 +7,6 @@ use App\Models\Competition;
 use App\Services\CompetitionManagement;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Livewire\Attributes\Url;
@@ -50,6 +49,7 @@ class CompetitionManager extends Component
     public function updated(string $name): void
     {
         if (in_array($name, ['search', 'type', 'active'], true)) {
+            $this->resetValidation($name);
             $this->resetPage();
         }
     }
@@ -57,10 +57,11 @@ class CompetitionManager extends Component
     public function render(): View
     {
         Gate::authorize('viewAny', Competition::class);
-        Validator::make($this->only(['search', 'type']), [
+        $valid = $this->validFilters([
             'search' => ['string', 'max:100'], 'type' => ['nullable', Rule::in(array_keys(Competition::TYPES))],
-        ])->validate();
-        $records = Competition::query()->where('name', 'like', '%'.$this->search.'%')
+            'active' => ['boolean'],
+        ]);
+        $records = Competition::query()->when(! $valid, fn ($query) => $query->whereRaw('1 = 0'))->where('name', 'like', '%'.$this->search.'%')
             ->when($this->type, fn ($query) => $query->ofType($this->type))
             ->when($this->active, fn ($query) => $query->activeOn(today()->toDateString()))
             ->orderBy('name')->orderBy('id')->paginate(10);

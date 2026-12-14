@@ -39,6 +39,47 @@ No se avanza al Sprint 7. Pint 1.32.1 presentaba un aviso de escritura fuera del
 proyecto; actualización dirigida exclusivamente a 1.32.2, sin cambiar framework,
 Fortify ni Livewire. Requisitos de plataforma y auditoría Composer pasan.
 
+### Auditoría de formularios de más de dos campos
+
+Se revisaron las vistas reales, sus rutas y el procesamiento del servidor. No se
+cuentan _token, _method ni parámetros arbitrarios inyectados. El token de recuperación
+se identifica aparte como dato de seguridad. Las pruebas anteriores se conservan;
+las nuevas evitan duplicar los ciclos ya cubiertos.
+
+| Formulario | Campos funcionales | Validación / procesamiento | Autorización | Pruebas | Estado / corrección |
+| --- | --- | --- | --- | --- | --- |
+| Login | 3: email, password, remember | LoginRequest, Fortify y rate limiter | guest, credenciales y sesión regenerada | AuthenticationFlowTest | REVISADO; tipos, longitudes y checkbox ya validados |
+| Registro | 4: name, email, password, password_confirmation | RegisterUserRequest desde ValidateFortifyForms; solo validated() llega a Fortify | guest, rol fan impuesto en servidor | RegistrationSecurityTest, RegistrationRoleInjectionTest, FormValidationAuditTest | REVISADO; formato, unicidad, tipos y confirmación; sin persistencia inválida |
+| Restablecer contraseña | 3: email, password, password_confirmation; además token de seguridad | ResetPasswordRequest + broker Fortify + ResetUserPassword | guest y token válido | AuthenticationFlowTest, FormValidationAuditTest | REVISADO; no se cambia hash con tipos/token/confirmación incorrectos |
+| Competición HTTP, crear/editar | 5: name, slug, description, type, organizer | Store/UpdateCompetitionRequest + CompetitionManagement; slug normalizado, único incluso retirado | CompetitionPolicy en Request/controlador/servicio | CompetitionCrudTest, SprintFormFlowTest | REVISADO; reglas compartidas sin cambio de negocio |
+| Partido HTTP, crear/editar | 10: season_id, referee_id, home_team_id, away_team_id, matchday, date, time, status, home_score, away_score | SaveFixtureRequest + FixtureScheduling; equipos distintos, pares de marcador, temporada, rol árbitro y acta previa | FixturePolicy, auth; ámbito organizativo compartido | SprintFourAuthorizationTest, SprintFormFlowTest, FormValidationAuditTest | REVISADO; fechas/horas, IDs, estados, rangos y ausencia de escrituras inválidas |
+| Inscribir en plantilla | 7: first_name, last_name, season_id, joined_on, squad_number, position, is_captain | SaveSquadMembershipRequest + SquadManagement; alta dentro de temporada y dorsal único por equipo/temporada | PlayerTeamPolicy, equipo asignado, binding anidado | SprintFourAuthorizationTest, PolicyCoverageTest | REVISADO; fill limitado a validated(), evento transaccional conservado |
+| Editar afiliación | 4: squad_number, position, is_captain, left_on | SaveSquadMembershipRequest + SquadManagement; baja entre alta y fin, sin invalidar eventos posteriores | PlayerTeamPolicy y equipo padre de la ruta | SprintFourAuthorizationTest | REVISADO; no permite cambiar jugador/equipo/temporada por payload |
+| Calendario HTTP | 5, o 6 para árbitro: season, team, status, from, until, mine | FixtureFiltersRequest, rango inclusivo y mine prohibido a otros roles | auth y FixturePolicy | CalendarDateFilterTest, LivewireCalendarTest | REVISADO; errores localizados y valores conservados |
+| Calendario Livewire | Los mismos 5/6 | FixtureCalendar comparte FixtureFiltersRequest y FixtureQueries | Gate y restricción de árbitro | LivewireCalendarTest, TranslationsTest y navegador | REVISADO; se conserva polling, URL y paginación |
+| Competición Livewire | 5, iguales al HTTP | CompetitionManagement comparte normalización/reglas del FormRequest | Gate en cada acción, IDs Locked | CompetitionManagerTest, TranslationsTest | CORREGIDO aviso de éxito obsoleto; SoftDeletes e histórico conservados |
+| Filtros de competiciones Livewire | 3: search, type, active | validFilters, límites/tipos/lista permitida | Gate viewAny | FormValidationAuditTest, CompetitionManagerTest | CORREGIDO error en render: errores en pantalla y listado vacío, sin excepción |
+| Equipo Livewire | 5: name, slug, city, venue_id, founded_year | SaveTeamRequest::normalize/rulesFor; sede válida, slug único, año acotado | TeamPolicy, solo admin escribe | TeamManagerTest, TranslationsTest | CORREGIDO aviso obsoleto; se conserva sede histórica y responsables |
+| Jugador Livewire | 5: first_name, last_name, document_number, birth_date, preferred_foot | SavePlayerRequest; documento único, fecha no futura y pie permitido | PlayerPolicy, solo admin; no altera User ni afiliaciones | PlayerManagerTest, TranslationsTest | CORREGIDO aviso obsoleto; histórico conservado |
+| Filtros de jugadores Livewire | 3: search, team, season | validFilters; IDs existentes, consulta sobre una misma afiliación | Gate viewAny | PlayerManagerTest, FormValidationAuditTest | CORREGIDO error en render; no mezcla equipo y temporada de afiliaciones distintas |
+| Centro de informes | Hasta 8: report, competition, season, team, matchday, from, until, status | DownloadReportRequest::rulesFor, validateOnly y ReportData::context | policies por tipo y asignación del equipo | ReportCenterTest, TranslationsTest | REVISADO; selectores dependientes, IDs revalidados y enlace Locked |
+| Descarga PDF | Hasta 7 filtros; tipo limitado en la ruta | DownloadReportRequest + ReportData; pertenencia, límite 500 filas y parámetros prohibidos según tipo | auth y autorización repetida al descargar | ReportDownloadsTest, SeasonReportTest, SecurityRegressionTest, TranslationsTest | REVISADO; PDF real, sin escrituras ni datos personales innecesarios |
+
+También se revisaron formularios que no superan dos campos: filtros HTTP de
+competiciones (2), filtros de equipos (2), resultado (2), asignación de responsable
+(1), vínculo de cuenta (1), revisión de jornada (1), resumen de actividad (0),
+selector de idioma (1), recuperación (1), confirmación de contraseña (1) y logout
+(0). Mantienen validación y permisos existentes; el filtro de equipos adopta la
+misma corrección de errores de render. Las confirmaciones destructivas tienen
+identificador de ruta/Locked, no campos de edición; siempre se autoriza el recurso.
+No existe una pantalla de edición de perfil ni están activadas esas features de
+Fortify: no se inventan formularios para aumentar el inventario.
+
+No se detectó una necesidad de cambiar reglas deportivas. Los defectos reales
+corregidos son los avisos obsoletos y las excepciones de filtros en render. Las
+mensajerías de validación y negocio se localizan sin alterar las reglas, sus
+relaciones, sus transacciones o los eventos del Sprint 5.
+
 ## Alcance y punto de partida
 
 Inicio: 10/12/2026, raíz C:\Users\javi\Herd\LigaHub, rama main,
