@@ -2,10 +2,10 @@
 
 <span class="lh-status" data-status="{{ $status }}">
     {{ match ($status) {
-        'scheduled' => 'Programado',
-        'completed' => 'Finalizado',
-        'postponed' => 'Aplazado',
-        'cancelled' => 'Cancelado',
+        'scheduled' => __('Programado'),
+        'completed' => __('Finalizado'),
+        'postponed' => __('Aplazado'),
+        'cancelled' => __('Cancelado'),
         default => $status,
     } }}
 </span>

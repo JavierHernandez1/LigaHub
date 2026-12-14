@@ -47,7 +47,7 @@ class CompetitionController extends Controller
 
         return redirect()
             ->route('competitions.show', $competition)
-            ->with('success', 'Competición creada correctamente.');
+            ->with('success', __('Competición creada correctamente.'));
     }
 
     public function show(Competition $competition): View
@@ -76,7 +76,7 @@ class CompetitionController extends Controller
 
         return redirect()
             ->route('competitions.show', $competition)
-            ->with('success', 'Competición actualizada correctamente.');
+            ->with('success', __('Competición actualizada correctamente.'));
     }
 
     public function destroy(Competition $competition): RedirectResponse
@@ -87,6 +87,6 @@ class CompetitionController extends Controller
 
         return redirect()
             ->route('competitions.index')
-            ->with('success', 'Competición eliminada correctamente.');
+            ->with('success', __('Competición eliminada correctamente.'));
     }
 }

@@ -24,7 +24,7 @@ class PdfReports
         ]);
         $pdf->render();
         $font = $pdf->getDomPDF()->getFontMetrics()->getFont('DejaVu Sans', 'normal');
-        $pdf->getDomPDF()->getCanvas()->page_text(440, 810, 'Página {PAGE_NUM} / {PAGE_COUNT}', $font, 8);
+        $pdf->getDomPDF()->getCanvas()->page_text(440, 810, __('Página {PAGE_NUM} / {PAGE_COUNT}'), $font, 8);
 
         return $pdf->download($filename)->withHeaders(['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
     }

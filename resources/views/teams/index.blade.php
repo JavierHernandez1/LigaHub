@@ -1,6 +1,6 @@
-<x-app-layout title="Equipos | LigaHub">
-    <x-section-banner title="Equipos" eyebrow="Clubes y plantillas" image="team-huddle.webp" />
-    <a class="lh-secondary mt-4 inline-flex" href="{{ route('manage.teams') }}">Gestión en directo</a>
+<x-app-layout :title="__('Equipos | LigaHub')">
+    <x-section-banner :title="__('Equipos')" :eyebrow="__('Clubes y plantillas')" image="team-huddle.webp" />
+    <a class="lh-secondary mt-4 inline-flex" href="{{ route('manage.teams') }}">{{ __('Gestión en directo') }}</a>
     <ul class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         @forelse ($teams as $team)
             <li>
@@ -14,7 +14,7 @@
                 </a>
             </li>
         @empty
-            <li class="lh-empty col-span-full"><i data-lucide="users" aria-hidden="true"></i> No hay equipos disponibles.</li>
+            <li class="lh-empty col-span-full"><i data-lucide="users" aria-hidden="true"></i> {{ __('No hay equipos disponibles.') }}</li>
         @endforelse
     </ul>
     <div class="mt-5">{{ $teams->links() }}</div>

@@ -48,13 +48,13 @@ class StoreCompetitionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Introduce el nombre de la competición.',
-            'name.string' => 'El nombre debe ser texto.',
-            'name.max' => 'El nombre admite hasta 255 caracteres.',
-            'slug.required' => 'Introduce un identificador o escribe un nombre que permita generarlo.',
-            'slug.alpha_dash' => 'El identificador solo admite letras, números, guiones y guiones bajos.',
-            'slug.unique' => 'Ya existe una competición con ese identificador.',
-            'type.in' => 'Selecciona liga, copa o torneo.',
+            'name.required' => __('Introduce el nombre de la competición.'),
+            'name.string' => __('El nombre debe ser texto.'),
+            'name.max' => __('El nombre admite hasta 255 caracteres.'),
+            'slug.required' => __('Introduce un identificador o escribe un nombre que permita generarlo.'),
+            'slug.alpha_dash' => __('El identificador solo admite letras, números, guiones y guiones bajos.'),
+            'slug.unique' => __('Ya existe una competición con ese identificador.'),
+            'type.in' => __('Selecciona liga, copa o torneo.'),
         ];
     }
 }

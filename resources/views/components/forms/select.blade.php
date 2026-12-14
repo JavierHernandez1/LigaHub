@@ -1,4 +1,4 @@
-@props(['name', 'id' => null, 'options' => [], 'selected' => null, 'placeholder' => 'Selecciona una opción'])
+@props(['name', 'id' => null, 'options' => [], 'selected' => null, 'placeholder' => 'Selecciona una opción', 'translateOptions' => false])
 
 @php($id ??= $name)
 @php($displayValue = old($name, $selected))
@@ -12,7 +12,7 @@
     @error($name) aria-invalid="true" aria-describedby="{{ $id }}-error" @enderror
 >
     @if ($placeholder !== null)
-        <option value="">{{ $placeholder }}</option>
+        <option value="">{{ __($placeholder) }}</option>
     @endif
 
     @foreach ($options as $value => $label)
@@ -20,7 +20,7 @@
             value="{{ $value }}"
             @selected(is_scalar($displayValue) && (string) $displayValue === (string) $value)
         >
-            {{ $label }}
+            {{ $translateOptions ? __($label) : $label }}
         </option>
     @endforeach
     {{ $slot }}

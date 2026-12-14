@@ -1,1 +1,1 @@
-<x-app-layout title="Gestión de jugadores | LigaHub"><x-section-banner title="Jugadores" eyebrow="Fichas y afiliaciones" /><livewire:player-manager /></x-app-layout>
+<x-app-layout :title="__('Gestión de jugadores | LigaHub')"><x-section-banner :title="__('Jugadores')" :eyebrow="__('Fichas y afiliaciones')" /><livewire:player-manager /></x-app-layout>

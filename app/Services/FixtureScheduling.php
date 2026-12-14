@@ -21,16 +21,16 @@ class FixtureScheduling
             return DB::transaction(function () use ($data, $fixture): Fixture {
                 $season = Season::find($data['season_id']);
                 if ($season === null) {
-                    throw ValidationException::withMessages(['season_id' => 'Selecciona una temporada disponible.']);
+                    throw ValidationException::withMessages(['season_id' => __('Selecciona una temporada disponible.')]);
                 }
 
                 $date = substr($data['scheduled_at'], 0, 10);
                 if ($date < $season->starts_on->toDateString() || $date > $season->ends_on->toDateString()) {
-                    throw ValidationException::withMessages(['date' => 'La fecha debe quedar dentro de la temporada.']);
+                    throw ValidationException::withMessages(['date' => __('La fecha debe quedar dentro de la temporada.')]);
                 }
 
                 if (isset($data['referee_id']) && ! User::withRole('referee')->whereKey($data['referee_id'])->exists()) {
-                    throw ValidationException::withMessages(['referee_id' => 'Selecciona una cuenta de árbitro.']);
+                    throw ValidationException::withMessages(['referee_id' => __('Selecciona una cuenta de árbitro.')]);
                 }
 
                 $fixture = $fixture ? Fixture::findOrFail($fixture->id) : new Fixture;
@@ -40,7 +40,7 @@ class FixtureScheduling
                     $fixture->isDirty(['season_id', 'home_team_id', 'away_team_id'])
                     || $fixture->getOriginal('scheduled_at')->toDateString() !== $date
                 )) {
-                    throw ValidationException::withMessages(['date' => 'El acta existente fija la fecha, los equipos y la temporada.']);
+                    throw ValidationException::withMessages(['date' => __('El acta existente fija la fecha, los equipos y la temporada.')]);
                 }
 
                 $fixture->save();
@@ -58,7 +58,7 @@ class FixtureScheduling
                 throw $exception;
             }
 
-            throw ValidationException::withMessages(['matchday' => 'Ya existe ese cruce en la jornada y temporada.']);
+            throw ValidationException::withMessages(['matchday' => __('Ya existe ese cruce en la jornada y temporada.')]);
         }
     }
 

@@ -43,9 +43,9 @@ class PlayerController extends Controller
                 throw $exception;
             }
 
-            throw ValidationException::withMessages(['user_id' => 'La cuenta ya está vinculada a otra ficha.']);
+            throw ValidationException::withMessages(['user_id' => __('La cuenta ya está vinculada a otra ficha.')]);
         }
 
-        return back()->with('success', 'Cuenta actualizada.');
+        return back()->with('success', __('Cuenta actualizada.'));
     }
 }

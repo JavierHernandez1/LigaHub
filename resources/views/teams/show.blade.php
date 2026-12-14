@@ -1,25 +1,25 @@
 <x-app-layout :title="$team->name.' | LigaHub'">
     <a class="lh-link mb-4 inline-flex items-center gap-2 text-sm" href="{{ route('teams.index') }}">
-        <i data-lucide="arrow-left" aria-hidden="true"></i> Equipos
+        <i data-lucide="arrow-left" aria-hidden="true"></i> {{ __('Equipos') }}
     </a>
-    <x-section-banner :title="$team->name" eyebrow="Club y plantilla" image="team-huddle.webp">
+    <x-section-banner :title="$team->name" :eyebrow="__('Club y plantilla')" image="team-huddle.webp">
         <p class="mt-2 text-zinc-200">{{ $team->city }}</p>
     </x-section-banner>
     <div class="lh-section-heading mt-6">
-        <h2 class="text-xl font-semibold">Plantilla</h2>
+        <h2 class="text-xl font-semibold">{{ __('Plantilla') }}</h2>
         @if ($canManageSquad)
-            <a class="lh-primary" href="{{ route('teams.squad.create', $team) }}">Inscribir jugador</a>
+            <a class="lh-primary" href="{{ route('teams.squad.create', $team) }}">{{ __('Inscribir jugador') }}</a>
         @endif
     </div>
     <div class="overflow-x-auto">
         <table class="w-full text-left text-sm">
             <thead class="border-b border-zinc-700 text-zinc-300">
                 <tr>
-                    <th scope="col" class="px-3 py-2">Dorsal</th>
-                    <th scope="col" class="px-3 py-2">Jugador</th>
-                    <th scope="col" class="px-3 py-2">Temporada</th>
-                    <th scope="col" class="px-3 py-2">Baja</th>
-                    <th scope="col" class="px-3 py-2">Acciones</th>
+                    <th scope="col" class="px-3 py-2">{{ __('Dorsal') }}</th>
+                    <th scope="col" class="px-3 py-2">{{ __('Jugador') }}</th>
+                    <th scope="col" class="px-3 py-2">{{ __('Temporada') }}</th>
+                    <th scope="col" class="px-3 py-2">{{ __('Baja') }}</th>
+                    <th scope="col" class="px-3 py-2">{{ __('Acciones') }}</th>
                 </tr>
             </thead>
             <tbody class="divide-y divide-zinc-800">
@@ -38,12 +38,12 @@
                         <td class="px-3 py-3">{{ $member->left_on?->format('d/m/Y') ?? '—' }}</td>
                         <td class="px-3 py-3">
                             @if ($canManageSquad)
-                                <a class="lh-link" href="{{ route('teams.squad.edit', [$team, $member]) }}">Editar</a>
+                                <a class="lh-link" href="{{ route('teams.squad.edit', [$team, $member]) }}">{{ __('Editar') }}</a>
                             @endif
                         </td>
                     </tr>
                 @empty
-                    <tr><td class="px-3 py-4 text-zinc-300" colspan="5">Sin jugadores inscritos.</td></tr>
+                    <tr><td class="px-3 py-4 text-zinc-300" colspan="5">{{ __('Sin jugadores inscritos.') }}</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -52,7 +52,7 @@
 
     @can('assignCoach', $team)
         <section class="mt-8 max-w-lg space-y-4 border-t border-zinc-800 pt-5">
-            <h2 class="text-xl font-semibold">Responsables del equipo</h2>
+            <h2 class="text-xl font-semibold">{{ __('Responsables del equipo') }}</h2>
             <ul class="space-y-2">
                 @foreach ($coaches as $coach)
                     <li class="flex items-center justify-between gap-3">
@@ -60,16 +60,16 @@
                         <form method="POST" action="{{ route('teams.coaches.destroy', [$team, $coach]) }}">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="lh-secondary">Retirar</button>
+                            <button type="submit" class="lh-secondary">{{ __('Retirar') }}</button>
                         </form>
                     </li>
                 @endforeach
             </ul>
             <form method="POST" action="{{ route('teams.coaches.store', $team) }}" class="space-y-3">
                 @csrf
-                <x-forms.label for="user_id" required>Responsable</x-forms.label>
+                <x-forms.label for="user_id" required>{{ __('Responsable') }}</x-forms.label>
                 <x-forms.select name="user_id" :options="$coachOptions" required />
-                <button type="submit" class="lh-primary">Asignar responsable</button>
+                <button type="submit" class="lh-primary">{{ __('Asignar responsable') }}</button>
             </form>
         </section>
     @endcan

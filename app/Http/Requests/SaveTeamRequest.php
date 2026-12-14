@@ -51,12 +51,12 @@ class SaveTeamRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['name.required' => 'Introduce el nombre del equipo.', 'name.string' => 'El nombre debe ser texto.',
-            'name.max' => 'El nombre admite hasta 255 caracteres.', 'city.required' => 'Introduce la ciudad.',
-            'city.string' => 'La ciudad debe ser texto.', 'city.max' => 'La ciudad admite hasta 255 caracteres.',
-            'slug.required' => 'Introduce un identificador válido.', 'slug.alpha_dash' => 'Usa letras, números y guiones en el identificador.',
-            'slug.unique' => 'Ya existe un equipo con ese identificador.', 'venue_id.exists' => 'Selecciona una sede disponible.',
-            'venue_id.integer' => 'Selecciona una sede válida.', 'founded_year.integer' => 'El año debe ser un número entero.',
-            'founded_year.between' => 'Indica un año de fundación válido.'];
+        return ['name.required' => __('Introduce el nombre del equipo.'), 'name.string' => __('El nombre debe ser texto.'),
+            'name.max' => __('El nombre admite hasta 255 caracteres.'), 'city.required' => __('Introduce la ciudad.'),
+            'city.string' => __('La ciudad debe ser texto.'), 'city.max' => __('La ciudad admite hasta 255 caracteres.'),
+            'slug.required' => __('Introduce un identificador válido.'), 'slug.alpha_dash' => __('Usa letras, números y guiones en el identificador.'),
+            'slug.unique' => __('Ya existe un equipo con ese identificador.'), 'venue_id.exists' => __('Selecciona una sede disponible.'),
+            'venue_id.integer' => __('Selecciona una sede válida.'), 'founded_year.integer' => __('El año debe ser un número entero.'),
+            'founded_year.between' => __('Indica un año de fundación válido.')];
     }
 }

@@ -46,7 +46,7 @@ class TeamController extends Controller
         ]);
         $team->coaches()->syncWithoutDetaching([$data['user_id']]);
 
-        return back()->with('success', 'Responsable asignado.');
+        return back()->with('success', __('Responsable asignado.'));
     }
 
     public function removeCoach(Team $team, User $coach): RedirectResponse
@@ -54,6 +54,6 @@ class TeamController extends Controller
         Gate::authorize('assignCoach', $team);
         $team->coaches()->detach($coach->id);
 
-        return back()->with('success', 'Asignación retirada.');
+        return back()->with('success', __('Asignación retirada.'));
     }
 }

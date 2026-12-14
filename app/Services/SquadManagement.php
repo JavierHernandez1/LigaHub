@@ -24,7 +24,7 @@ class SquadManagement
             $season = Season::findOrFail($data['season_id']);
             if ($data['joined_on'] < $season->starts_on->toDateString()
                 || $data['joined_on'] > $season->ends_on->toDateString()) {
-                throw ValidationException::withMessages(['joined_on' => 'El alta debe quedar dentro de la temporada.']);
+                throw ValidationException::withMessages(['joined_on' => __('El alta debe quedar dentro de la temporada.')]);
             }
 
             $player = Player::create(Arr::only($data, ['first_name', 'last_name']));
@@ -48,7 +48,7 @@ class SquadManagement
             $leftOn = $data['left_on'];
             if ($leftOn !== null) {
                 if ($leftOn < $current->joined_on->toDateString() || $leftOn > $current->season->ends_on->toDateString()) {
-                    throw ValidationException::withMessages(['left_on' => 'La baja debe quedar entre el alta y el final de la temporada.']);
+                    throw ValidationException::withMessages(['left_on' => __('La baja debe quedar entre el alta y el final de la temporada.')]);
                 }
 
                 $affectsActa = $current->player->events()->where('team_id', $current->team_id)
@@ -56,7 +56,7 @@ class SquadManagement
                         ->where('season_id', $current->season_id)->whereDate('scheduled_at', '>', $leftOn))
                     ->exists();
                 if ($affectsActa) {
-                    throw ValidationException::withMessages(['left_on' => 'Hay eventos del jugador posteriores a esa baja.']);
+                    throw ValidationException::withMessages(['left_on' => __('Hay eventos del jugador posteriores a esa baja.')]);
                 }
             }
 
@@ -77,7 +77,7 @@ class SquadManagement
                 throw $exception;
             }
 
-            throw ValidationException::withMessages(['squad_number' => 'El dorsal ya está reservado en ese equipo y temporada.']);
+            throw ValidationException::withMessages(['squad_number' => __('El dorsal ya está reservado en ese equipo y temporada.')]);
         }
     }
 }

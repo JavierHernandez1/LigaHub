@@ -1,15 +1,15 @@
 <x-app-layout :title="$competition->name.' | LigaHub'">
     <a class="lh-link mb-4 inline-flex items-center gap-2 text-sm" href="{{ route('competitions.index') }}">
-        <i data-lucide="arrow-left" aria-hidden="true"></i> Competiciones
+        <i data-lucide="arrow-left" aria-hidden="true"></i> {{ __('Competiciones') }}
     </a>
     <x-section-banner :title="$competition->name"
-        :eyebrow="App\Models\Competition::TYPES[$competition->type] ?? $competition->type">
+        :eyebrow="__(App\Models\Competition::TYPES[$competition->type] ?? $competition->type)">
         @if ($competition->organizer)
             <p class="mt-2 text-zinc-200">{{ $competition->organizer }}</p>
         @endif
         <x-slot:actions>
             @can('update', $competition)
-                <a class="lh-primary" href="{{ route('competitions.edit', $competition) }}">Editar competición</a>
+                <a class="lh-primary" href="{{ route('competitions.edit', $competition) }}">{{ __('Editar competición') }}</a>
             @endcan
         </x-slot:actions>
     </x-section-banner>
@@ -19,7 +19,7 @@
     @endif
 
     <section class="mt-8" aria-labelledby="temporadas">
-        <div class="lh-section-heading"><h2 id="temporadas">Temporadas</h2></div>
+        <div class="lh-section-heading"><h2 id="temporadas">{{ __('Temporadas') }}</h2></div>
         <ul class="lh-season-list">
             @forelse ($seasons as $season)
                 <li>
@@ -37,16 +37,16 @@
                     <div class="flex flex-wrap gap-2">
                         @can('update', $competition)
                             <a class="lh-secondary" href="{{ route('competitions.seasons.operations.show', [$competition, $season]) }}">
-                                <i data-lucide="list-filter" aria-hidden="true"></i> Operaciones
+                                <i data-lucide="list-filter" aria-hidden="true"></i> {{ __('Operaciones') }}
                             </a>
                         @endcan
                         <a class="lh-secondary" href="{{ route('fixtures.index', ['season' => $season->id]) }}">
-                            <i data-lucide="calendar-days" aria-hidden="true"></i> Ver calendario
+                            <i data-lucide="calendar-days" aria-hidden="true"></i> {{ __('Ver calendario') }}
                         </a>
                     </div>
                 </li>
             @empty
-                <li class="text-zinc-300">Todavía no hay temporadas registradas.</li>
+                <li class="text-zinc-300">{{ __('Todavía no hay temporadas registradas.') }}</li>
             @endforelse
         </ul>
     </section>

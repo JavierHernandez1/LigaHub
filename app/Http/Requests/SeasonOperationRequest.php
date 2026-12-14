@@ -26,8 +26,8 @@ class SeasonOperationRequest extends FormRequest
     {
         return ['matchday.required' => 'Indica la jornada que quieres revisar.',
             'matchday.exists' => 'La jornada no tiene partidos en esta temporada.',
-            'matchday.integer' => 'La jornada debe ser un número entero.',
-            'matchday.between' => 'La jornada debe estar entre 1 y 65535.'];
+            'matchday.integer' => __('La jornada debe ser un número entero.'),
+            'matchday.between' => __('La jornada debe estar entre 1 y 65535.')];
     }
 
     protected function getRedirectUrl(): string

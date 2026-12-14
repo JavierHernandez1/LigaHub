@@ -1,5 +1,44 @@
 # Sprint 6: Livewire e informes, primera fase
 
+## Adaptación al enunciado oficial del 14/12/2026
+
+El enunciado actualizado del usuario sustituye la propuesta anterior: tres clases
+Livewire nuevas, cuatro acumuladas, dos CRUD, dos PDF (uno complejo), primera
+versión es/en y auditoría de todos los formularios de más de dos campos.
+Se conservan los cinco componentes, tres CRUD y tres PDFs ya implementados.
+El registro del 10/12 que sigue debajo se conserva como histórico.
+
+Inicio de la adaptación: main@1866868, sincronizada con origin/main. Solo output/
+estaba sin versionar; se conserva. Suite inicial ejecutada: 254 pruebas,
+1.364 aserciones. Cobertura histórica: 95,2 %, pendiente de volver a medir.
+
+| Requisito auditado | Estado inicial | Evidencia | Acción |
+| --- | --- | --- | --- |
+| Cuatro Livewire acumulados | FUNCIONAL: cinco | app/Livewire y tests/SprintSix | Conservar |
+| Tres Livewire nuevos | FUNCIONAL: cuatro | Managers y ReportCenter, commits d0d2243..ad7c59f | No duplicar |
+| Dos CRUD completos | FUNCIONAL: tres | Pruebas de ciclo completo de los tres managers | Conservar |
+| Componentes de vista | FUNCIONAL | components/forms, usados en formularios reales | Revisar textos |
+| Validación | PARCIAL para el nuevo alcance | Requests y servicios existentes | Auditar todos los formularios |
+| Autorización | FUNCIONAL | Cinco policies y regresiones | Conservar |
+| Estados de carga | FUNCIONAL | wire:loading/disabled en vistas | Traducir |
+| Mensajes de error | PARCIAL | Existen, muchos fijos en español | Traducir y revisar avisos obsoletos |
+| Dos PDF | FUNCIONAL: tres | Descargas reales y tests de PDF | Conservar y traducir |
+| Un PDF complejo | FUNCIONAL | ReportData, SeasonReports, reports/season | Conservar agregados reales |
+| Español | PARCIAL | Texto fijo, sin catálogo lang | Extraer textos |
+| Inglés | PENDIENTE | No hay catálogo ni selector | Implementar |
+| Formularios auditados | PENDIENTE | No hay inventario global >2 campos | Inventariar y comprobar servidor |
+| Pruebas Livewire | FUNCIONAL | tests/Feature/SprintSix/Livewire | Añadir idioma |
+| Pruebas CRUD | FUNCIONAL | Tres ciclos completos | Conservar |
+| Pruebas de autorización | FUNCIONAL | Policies, HTTP y manipulación Livewire | Conservar |
+| Pruebas PDF | FUNCIONAL | tests/Feature/SprintSix/Reports | Añadir es/en |
+| Pruebas de traducciones | PENDIENTE | No existen | Implementar |
+
+Seguimiento: 34 pruebas nuevas de idioma y auditoría pasan (1.441 aserciones en
+la primera ejecución conjunta). La suite completa con cobertura está en curso.
+No se avanza al Sprint 7. Pint 1.32.1 presentaba un aviso de escritura fuera del
+proyecto; actualización dirigida exclusivamente a 1.32.2, sin cambiar framework,
+Fortify ni Livewire. Requisitos de plataforma y auditoría Composer pasan.
+
 ## Alcance y punto de partida
 
 Inicio: 10/12/2026, raíz C:\Users\javi\Herd\LigaHub, rama main,

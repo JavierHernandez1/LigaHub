@@ -36,11 +36,11 @@ class ReportData
             Gate::forUser($user)->authorize('viewAny', Fixture::class);
         }
         if ($team && ! Team::withTrashed()->withSeasonActivity($season->id)->whereKey($team->id)->exists()) {
-            throw ValidationException::withMessages(['team' => 'El equipo no participa en la temporada seleccionada.']);
+            throw ValidationException::withMessages(['team' => __('El equipo no participa en la temporada seleccionada.')]);
         }
 
         return ['filters' => $valid, 'season' => $season, 'competition' => $season->competition,
-            'team' => $team, 'generatedAt' => now(), 'title' => self::TYPES[$report]];
+            'team' => $team, 'generatedAt' => now(), 'title' => __(self::TYPES[$report])];
     }
 
     public function build(User $user, string $report, array $filters): array
@@ -67,7 +67,7 @@ class ReportData
     public function limit(Collection $rows): void
     {
         if ($rows->count() > self::MAX_ROWS) {
-            throw ValidationException::withMessages(['report' => 'El informe supera 500 filas. Reduce el ámbito o los filtros.']);
+            throw ValidationException::withMessages(['report' => __('El informe supera 500 filas. Reduce el ámbito o los filtros.')]);
         }
     }
 

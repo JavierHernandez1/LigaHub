@@ -1,6 +1,6 @@
-<x-app-layout title="Plantillas | LigaHub">
-    <a class="lh-link text-sm" href="{{ route('fixtures.show', $fixture) }}">Volver al partido</a>
-    <h1 class="my-4 text-2xl font-bold">Plantillas del encuentro</h1>
+<x-app-layout :title="__('Plantillas | LigaHub')">
+    <a class="lh-link text-sm" href="{{ route('fixtures.show', $fixture) }}">{{ __('Volver al partido') }}</a>
+    <h1 class="my-4 text-2xl font-bold">{{ __('Plantillas del encuentro') }}</h1>
     <div class="grid gap-6 sm:grid-cols-2">
         @foreach ($teams as $team)
             <section>
@@ -12,7 +12,7 @@
                             <span class="text-zinc-300">#{{ $member->squad_number }}</span>
                         </li>
                     @empty
-                        <li class="py-3 text-zinc-300">Sin jugadores inscritos para esta fecha.</li>
+                        <li class="py-3 text-zinc-300">{{ __('Sin jugadores inscritos para esta fecha.') }}</li>
                     @endforelse
                 </ul>
             </section>

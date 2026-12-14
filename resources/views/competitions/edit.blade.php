@@ -1,6 +1,6 @@
 <x-app-layout>
     <div class="mx-auto max-w-3xl p-6">
-        <h1 class="mb-6 text-2xl font-bold">Editar competición</h1>
+        <h1 class="mb-6 text-2xl font-bold">{{ __('Editar competición') }}</h1>
 
         <form method="POST"
               action="{{ route('competitions.update', $competition) }}"
@@ -9,7 +9,7 @@
             @method('PUT')
             @include('competitions._form', [
                 'competition' => $competition,
-                'buttonText' => 'Guardar cambios'
+                'buttonText' => __('Guardar cambios')
             ])
         </form>
     </div>

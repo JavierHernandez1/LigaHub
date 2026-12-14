@@ -42,12 +42,12 @@ class SavePlayerRequest extends FormRequest
 
     public function messages(): array
     {
-        return ['first_name.required' => 'Introduce el nombre del jugador.', 'last_name.required' => 'Introduce los apellidos.',
-            'first_name.string' => 'El nombre debe ser texto.', 'last_name.string' => 'Los apellidos deben ser texto.',
-            'first_name.max' => 'El nombre admite hasta 255 caracteres.', 'last_name.max' => 'Los apellidos admiten hasta 255 caracteres.',
-            'document_number.unique' => 'Ya existe una ficha con ese documento.', 'document_number.string' => 'El documento debe ser texto.',
-            'document_number.max' => 'El documento admite hasta 64 caracteres.', 'birth_date.date_format' => 'Introduce una fecha de nacimiento válida.',
-            'birth_date.before_or_equal' => 'La fecha de nacimiento no puede ser futura.', 'preferred_foot.in' => 'Selecciona derecho, izquierdo o ambos.',
-            'preferred_foot.required' => 'Selecciona el pie preferido.'];
+        return ['first_name.required' => __('Introduce el nombre del jugador.'), 'last_name.required' => __('Introduce los apellidos.'),
+            'first_name.string' => __('El nombre debe ser texto.'), 'last_name.string' => __('Los apellidos deben ser texto.'),
+            'first_name.max' => __('El nombre admite hasta 255 caracteres.'), 'last_name.max' => __('Los apellidos admiten hasta 255 caracteres.'),
+            'document_number.unique' => __('Ya existe una ficha con ese documento.'), 'document_number.string' => __('El documento debe ser texto.'),
+            'document_number.max' => __('El documento admite hasta 64 caracteres.'), 'birth_date.date_format' => __('Introduce una fecha de nacimiento válida.'),
+            'birth_date.before_or_equal' => __('La fecha de nacimiento no puede ser futura.'), 'preferred_foot.in' => __('Selecciona derecho, izquierdo o ambos.'),
+            'preferred_foot.required' => __('Selecciona el pie preferido.')];
     }
 }

@@ -41,10 +41,10 @@ class DownloadReportRequest extends FormRequest
 
     public function messages(): array
     {
-        return [...FixtureFiltersRequest::filterMessages(), 'competition.required' => 'Selecciona una competición.',
-            'season.required' => 'Selecciona una temporada.', 'team.required' => 'Selecciona un equipo.',
-            'competition.exists' => 'Selecciona una competición disponible.', 'season.exists' => 'Selecciona una temporada disponible.',
-            'team.exists' => 'Selecciona un equipo disponible.', 'status.in' => 'Selecciona un estado válido.',
-            'matchday.integer' => 'La jornada debe ser un número entero.', 'matchday.between' => 'La jornada debe estar entre 1 y 65535.'];
+        return [...FixtureFiltersRequest::filterMessages(), 'competition.required' => __('Selecciona una competición.'),
+            'season.required' => __('Selecciona una temporada.'), 'team.required' => __('Selecciona un equipo.'),
+            'competition.exists' => __('Selecciona una competición disponible.'), 'season.exists' => __('Selecciona una temporada disponible.'),
+            'team.exists' => __('Selecciona un equipo disponible.'), 'status.in' => __('Selecciona un estado válido.'),
+            'matchday.integer' => __('La jornada debe ser un número entero.'), 'matchday.between' => __('La jornada debe estar entre 1 y 65535.')];
     }
 }

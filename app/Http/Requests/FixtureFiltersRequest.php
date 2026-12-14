@@ -41,9 +41,9 @@ class FixtureFiltersRequest extends FormRequest
     public static function filterMessages(): array
     {
         return [
-            'from.date_format' => 'Introduce la fecha Desde con el formato AAAA-MM-DD.',
-            'until.date_format' => 'Introduce la fecha Hasta con el formato AAAA-MM-DD.',
-            'until.after_or_equal' => 'La fecha Hasta no puede ser anterior a Desde.',
+            'from.date_format' => __('Introduce la fecha Desde con el formato AAAA-MM-DD.'),
+            'until.date_format' => __('Introduce la fecha Hasta con el formato AAAA-MM-DD.'),
+            'until.after_or_equal' => __('La fecha Hasta no puede ser anterior a Desde.'),
         ];
     }
 }

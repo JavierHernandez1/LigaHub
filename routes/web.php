@@ -3,6 +3,7 @@
 use App\Http\Controllers\CompetitionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FixtureController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\PlayerController;
 use App\Http\Controllers\Reports\DownloadReportController;
 use App\Http\Controllers\SeasonOperationController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\TeamController;
 use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
+Route::post('/locale', LocaleController::class)->name('locale.update');
 
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', DashboardController::class)->name('dashboard');

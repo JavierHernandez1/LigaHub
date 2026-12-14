@@ -65,7 +65,7 @@ trait ManagesRecords
         Gate::authorize($record ? 'update' : 'create', $record ?? $this->recordClass());
         $this->storeRecord($record);
         $this->closeEditor();
-        $this->notice = 'Registro guardado correctamente.';
+        $this->notice = __('Registro guardado correctamente.');
     }
 
     public function confirmRetirement(int $id): void
@@ -83,7 +83,7 @@ trait ManagesRecords
         $this->removeRecord($record);
         $this->closeEditor();
         $this->resetPage();
-        $this->notice = 'Registro retirado. Se conserva su histórico.';
+        $this->notice = __('Registro retirado. Se conserva su histórico.');
     }
 
     protected function removeRecord(Model $record): void

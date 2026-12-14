@@ -1,4 +1,4 @@
-<x-app-layout title="Gestión de competiciones | LigaHub">
-    <x-section-banner title="Competiciones" eyebrow="Gestión en directo" />
+<x-app-layout :title="__('Gestión de competiciones | LigaHub')">
+    <x-section-banner :title="__('Competiciones')" :eyebrow="__('Gestión en directo')" />
     <livewire:competition-manager />
 </x-app-layout>

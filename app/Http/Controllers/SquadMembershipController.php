@@ -29,7 +29,7 @@ class SquadMembershipController extends Controller
     {
         $squads->enroll($request->user(), $team, $request->membershipData());
 
-        return redirect()->route('teams.show', $team)->with('success', 'Jugador inscrito.');
+        return redirect()->route('teams.show', $team)->with('success', __('Jugador inscrito.'));
     }
 
     public function edit(Team $team, PlayerTeam $squadMembership): View
@@ -43,6 +43,6 @@ class SquadMembershipController extends Controller
     {
         $squads->update($request->user(), $squadMembership, $request->membershipData());
 
-        return redirect()->route('teams.show', $team)->with('success', 'Afiliación actualizada.');
+        return redirect()->route('teams.show', $team)->with('success', __('Afiliación actualizada.'));
     }
 }

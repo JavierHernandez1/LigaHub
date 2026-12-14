@@ -49,7 +49,7 @@ class FixtureController extends Controller
     public function store(SaveFixtureRequest $request, FixtureScheduling $scheduling): RedirectResponse
     {
         return redirect()->route('fixtures.show', $scheduling->save($request->fixtureData()))
-            ->with('success', 'Partido creado.');
+            ->with('success', __('Partido creado.'));
     }
 
     public function edit(Fixture $fixture): View
@@ -63,7 +63,7 @@ class FixtureController extends Controller
     {
         $scheduling->save($request->fixtureData(), $fixture);
 
-        return redirect()->route('fixtures.show', $fixture)->with('success', 'Partido actualizado.');
+        return redirect()->route('fixtures.show', $fixture)->with('success', __('Partido actualizado.'));
     }
 
     public function destroy(Fixture $fixture): RedirectResponse
@@ -71,14 +71,14 @@ class FixtureController extends Controller
         Gate::authorize('delete', $fixture);
         $fixture->delete();
 
-        return redirect()->route('fixtures.index')->with('success', 'Partido retirado.');
+        return redirect()->route('fixtures.index')->with('success', __('Partido retirado.'));
     }
 
     public function recordResult(RecordResultRequest $request, Fixture $fixture, FixtureScheduling $scheduling): RedirectResponse
     {
         $scheduling->recordResult($request->user(), $fixture, $request->validated());
 
-        return redirect()->route('fixtures.show', $fixture)->with('success', 'Resultado registrado.');
+        return redirect()->route('fixtures.show', $fixture)->with('success', __('Resultado registrado.'));
     }
 
     private function form(Fixture $fixture): View

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<!DOCTYPE html><html lang="{{ app()->getLocale() }}"><head><meta charset="utf-8">
 <title>{{ $title }}</title>
 <style>
 @page { margin: 70px 35px 52px; }
@@ -14,8 +14,8 @@ td { padding: 7px 5px; border-bottom: 1px solid #d5ded8; vertical-align: top; ov
 tr { page-break-inside: avoid; } thead { display: table-header-group; }
 .page-break { page-break-before: always; } .number { text-align: right; }
 </style></head><body>
-<header><span class="brand">Liga<span class="accent">Hub</span></span> <span class="muted">Fútbol amateur</span></header>
-<footer>Generado {{ $generatedAt->format('d/m/Y H:i') }} ({{ config('app.timezone') }}) · LigaHub</footer>
+<header><span class="brand">Liga<span class="accent">Hub</span></span> <span class="muted">{{ __('Fútbol amateur') }}</span></header>
+<footer>{{ __('Generado') }} {{ $generatedAt->format('d/m/Y H:i') }} ({{ config('app.timezone') }}) · LigaHub</footer>
 <h1>{{ $title }}</h1><p class="muted">{{ $competition->name }} · {{ $season->name }}</p>
 @yield('content')
 </body></html>
